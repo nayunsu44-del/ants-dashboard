@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>ANTS 파밍 현황판</title>
+<meta name="description" content="GesundAI 풀의 남은 AIP-7 한도, ANTS 시세, $1당 예상 ANTS를 보여주는 한국어 현황판이에요. 하루 사용액, 비중, 시세, 내 사용액을 바꿔 보는 스트레스 테스트 계산기와 시나리오 표가 있어요. 파란 상단 띠와 한도 막대, 시세 선 그래프로 된 대시보드예요.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0f1530,#eef1ff);--mute:light-dark(#545b78,#a3abc9);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#d5dcf3,#2a3252);--strip:light-dark(#1240e0,#0f2fa8);--accent:light-dark(#1240e0,#7d9bff);--series:light-dark(#257de0,#338ced);--good:light-dark(#dbe8ff,#1b3570);--good2:light-dark(#aecbff,#27509f);--bad:light-dark(#ffe6d8,#4a2a1a);--bad2:light-dark(#ffcbb0,#6d3a20);--warn:light-dark(#fff1cc,#4a3a0c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+.band{padding-block:28px;padding-inline:max(16px,calc((100% - 1080px)/2))}
+.strip{background:var(--strip);color:#fff;padding-block:20px 26px}
+h1{font-size:20px;line-height:1.2;margin:0;font-weight:600}
+h2{font-size:24px;line-height:1.25;margin:0 0 6px;font-weight:700}
+p{margin:0 0 12px;max-width:68ch}
+.mute{color:var(--mute);font-size:14px}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+#state{display:flex;align-items:center;gap:8px;font-size:14px;background:#ffffff26;border-radius:6px;padding:4px 10px}
+#dot{width:9px;height:9px;border-radius:50%;background:#fff;flex:none}
+[data-s=live] #dot{background:#7dffb0}[data-s=saved] #dot,[data-s=stale] #dot{background:#ffd34d}[data-s=fail] #dot{background:#ff9d7a}
+#notice{background:var(--warn);color:var(--ink);padding-block:14px;font-size:15px}
+#notice[hidden]{display:none}#notice p{margin:0}#notice a{color:inherit}
+.hero{display:grid;gap:22px;margin-top:20px}
+.big{font-size:clamp(52px,15vw,84px);line-height:1;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.lab{font-size:15px;opacity:.9}
+.meter{height:22px;background:#ffffff38;border-radius:4px;position:relative;margin:14px 0 6px}
+.meter i{display:block;height:100%;background:#fff;border-radius:4px;width:0}
+.meter b{position:absolute;top:-6px;bottom:-6px;width:2px;background:#ffd34d}
+.mk{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin:0}
+.facts div{border-top:1px solid #ffffff59;padding-top:8px}
+dt{font-size:14px;opacity:.9}dd{margin:0;font-size:19px;font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums}dd small{display:block;font-size:13px;font-weight:400;opacity:.9}
+.grid2{display:grid;gap:28px}
+.price{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.price strong{font-size:44px;line-height:1.1;font-variant-numeric:tabular-nums}
+#chart{position:relative}#chart svg{display:block;width:100%;height:170px;touch-action:pan-y}
+#tip{position:absolute;top:0;background:var(--ink);color:var(--bg);font-size:13px;padding:3px 8px;border-radius:4px;pointer-events:none;white-space:nowrap}
+#tip[hidden]{display:none}
+.est{display:grid;gap:0}
+.est>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:13px 0;border-top:1px solid var(--line);align-items:baseline}
+.est b{font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums;text-align:right}
+.est span{font-weight:600}.est small{color:var(--mute);font-size:14px}.est small:last-child{text-align:right}
+.zone{background:var(--zone)}
+.ctl{display:grid;gap:18px 28px;margin:18px 0}
+.f label{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px;margin-bottom:4px}
+.f label em{font-style:normal;font-weight:400;font-size:13px;color:var(--mute)}
+.row{display:flex;align-items:center;gap:12px}
+input[type=number]{font:inherit;font-size:16px;width:112px;flex:none;height:44px;padding:0 10px;border:1px solid var(--mute);border-radius:6px;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{flex:1;height:44px;accent-color:var(--accent);margin:0}
+button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
+button[aria-pressed=true]{background:var(--strip);color:#fff;border-color:var(--strip)}
+.strip button{border-color:#ffffff8c;color:#fff}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.strip :focus-visible{outline-color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.out{background:var(--strip);color:#fff;border-radius:8px;padding:18px;display:grid;gap:14px}
+.out .n{font-size:38px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
+.out p{margin:0;font-size:15px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{padding:10px 6px;text-align:right;border-bottom:1px solid var(--line);line-height:1.3}
+th{font-weight:500;color:var(--mute);font-size:13px;vertical-align:bottom}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td:first-child{font-weight:600}td small{display:block;color:var(--mute);font-size:13px;font-weight:400}
+tr.base td{background:var(--good)}tr.base td:first-child{padding-left:8px}
+#heat td{text-align:center;border:2px solid var(--bg);padding:11px 2px}#heat td:first-child{text-align:left;padding-left:0}
+#heat th{text-align:center;padding-inline:2px}#heat th:first-child{text-align:left}
+.g1{background:var(--good)}.g2{background:var(--good2)}.r1{background:var(--bad)}.r2{background:var(--bad2)}
+.now{outline:2px solid var(--ink);outline-offset:-3px;font-weight:700}
+details{border-top:1px solid var(--line);padding:4px 0}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+summary::before{content:"+";width:22px;color:var(--accent);font-size:20px}details[open] summary::before{content:"−"}
+details li{margin-bottom:6px}ul{padding-left:20px;margin:0 0 12px}
+section a{color:var(--accent)}
+@media(min-width:760px){.hero{grid-template-columns:1.15fr 1fr;align-items:end;gap:48px}.grid2{grid-template-columns:1fr 1fr;gap:56px}.ctl{grid-template-columns:1fr 1fr}.out{grid-template-columns:1fr 1fr}table{font-size:15px}.band{padding-block:40px}.strip{padding-block:22px 34px}}
+</style>
+</head>
+<body>
+<header class="band strip" id="head" data-s="load">
+  <div class="top"><h1>ANTS 파밍 현황판</h1><div id="state" role="status"><i id="dot"></i><span id="stxt">불러오는 중</span></div></div>
+  <div class="hero">
+    <div>
+      <div class="lab">GesundAI 남은 한도 <span id="ep"></span></div>
+      <div class="big" id="left">–</div>
+      <div class="meter" id="meter" role="img"><i id="bar"></i><b id="wk" hidden></b></div>
+      <div class="mk"><span id="usedT">–</span><span id="wkT">–</span></div>
+    </div>
+    <dl class="facts">
+      <div><dt>남은 금액 (실제 결제액)</dt><dd id="leftUsd">–</dd></div>
+      <div><dt>이 속도면 다 차는 때</dt><dd id="fill">–</dd></div>
+      <div><dt>ANTS 시세</dt><dd id="px0">–</dd></div>
+      <div><dt>이번 주 마감</dt><dd id="end">–</dd></div>
+    </dl>
+  </div>
+  <div class="top" style="margin-top:20px"><span id="asof" style="font-size:14px">–</span><button id="refresh" type="button">지금 새로고침</button></div>
+</header>
+<div id="notice" class="band" hidden><p id="ntxt"></p></div>
+
+<section class="band"><div class="grid2">
+  <div>
+    <h2>$1 쓰면 몇 ANTS인가요</h2>
+    <p class="mute">GesundAI에 쓴 돈 기준, 목요일 마감 때 예상이에요. 이번 주 평균 속도가 이어진다고 봤어요.</p>
+    <div class="est" id="est"></div>
+  </div>
+  <div>
+    <h2>ANTS 시세</h2>
+    <div class="price"><strong id="px">–</strong><span id="chg"></span></div>
+    <p class="mute" id="pxAt">–</p>
+    <div id="chart"><svg id="svg" role="img" aria-label="최근 24시간 ANTS 시세"></svg><div id="tip" hidden></div></div>
+  </div>
+</div></section>
+
+<section class="band zone">
+  <h2>스트레스 테스트</h2>
+  <p class="mute">값을 바꾸면 아래 결과와 표가 바로 바뀌어요. 손대지 않은 칸은 최신 값을 따라가요.</p>
+  <div class="ctl" id="ctl"></div>
+  <div class="btns"><button id="reset" type="button">최신 값으로 되돌리기</button></div>
+  <div class="out" id="out" style="margin-top:18px" aria-live="polite"></div>
+</section>
+
+<section class="band">
+  <h2>사용 속도가 달라지면</h2>
+  <p class="mute">남은 기간의 하루 전체 사용액만 바꾼 결과예요. GesundAI 비중은 위 입력을 따라요.</p>
+  <table><thead><tr><th>하루 전체 사용액</th><th>한도 차는 때</th><th>한도 전 $1</th><th>한도 후 $1</th></tr></thead><tbody id="scen"></tbody></table>
+</section>
+
+<section class="band" style="padding-top:0">
+  <h2>속도와 시세가 같이 바뀌면</h2>
+  <p class="mute">$1 쓴 돈이 ANTS 가치로 얼마가 되는지예요. 파란 칸은 $1 이상, 주황 칸은 $1 미만이고, 테두리가 지금 기준이에요. AI를 쓴 가치는 뺐어요.</p>
+  <div class="btns" style="margin-bottom:12px"><button type="button" id="hPre" aria-pressed="true">한도 전에 쓴 돈</button><button type="button" id="hPost" aria-pressed="false">한도 후에 쓴 돈</button></div>
+  <table id="heat"></table>
+</section>
+
+<section class="band zone">
+  <h2>숫자 읽는 법</h2>
+  <p>모두 추정치예요. 마감 전까지 다른 사람들의 사용액과 시세에 따라 달라지고, 매수나 매도 권유가 아니에요.</p>
+  <details><summary>한도 금액이 두 가지인 이유</summary><p>사이트의 한도는 모델 검증 배수가 곱해진 포인트 기준이에요. 이 페이지는 배수로 나눈 실제 결제액을 크게 보여주고, 포인트는 따로 적어요. <span id="capNote"></span></p></details>
+  <details><summary>계산 방법</summary><ul>
+    <li>구매자 몫은 주간 발행량의 5%에서 시작해요. 인정 사용액 V가 늘면 5% × V ÷ (V + 100만)이 더해져요.</li>
+    <li>그 몫을 포인트 × 풀 파워 비율로 나눠요. 포인트는 결제액 × 검증 배수예요.</li>
+    <li>GesundAI 한도를 넘긴 뒤 정산된 결제는 <span id="keepT">10%</span>만 포인트로 쳐요. 한도 전에 쌓인 포인트는 그대로예요.</li>
+    <li>한 계정은 구매자 몫의 5%까지만 받아요.</li>
+    <li>지난주 속도는 인정된 사용액 기준이에요. 한도를 넘긴 결제는 10%만 들어가서 실제 결제보다 작을 수 있어요.</li>
+    <li>내 사용액은 하루 전체 사용액에 이미 들어 있다고 봤어요. 큰돈을 새로 쓰면 결과가 조금 더 낮아져요.</li>
+  </ul></details>
+  <details><summary>사이트 화면 숫자와 다른 이유</summary><p>antseedpoints 화면은 AIP-7 한도를 빼고 계산해서 더 낮게 나와요. 이 페이지의 "사이트 방식"은 그 계산을 따라 한 값이고, 사이트에서 직접 읽은 값은 아니에요. 2026년 12월 26일 오전에 견줘 보니 $100당 1개쯤 차이였어요. 한도가 찬 뒤에는 실제 화면과 더 벌어질 수 있어요.</p></details>
+  <details><summary>데이터 출처</summary><p>수치는 <a href="https://antseedstats.com/developers">AntSeedStats</a>(CC BY 4.0)에서 1분마다 읽어요. 사이트가 45초 단위로 묶어 주고 체인 집계가 10분 넘게 늦을 때도 있어서, 위에 집계 시각을 따로 적었어요.</p></details>
+</section>
+
+<script type="application/json" id="snap">{"ep":37,"start":1798106061,"end":1798710861,"E":5000000,"ts":1798234207,"V":44468.684278,"B":260600,"T":1000000,"acct":0.05,"Wb":5.442764933903079e+36,"Ws":5.442633935347945e+36,"Gp":29867.78904,"Gw":5.091806417803321e+36,"cap":76873.237834,"used":29902.519086,"capped":false,"m":1.06,"px":0.492327071220689,"pxTs":1798235174,"chg":0.24858709744606244,"series":[[1798148940,0.4922],[1798150740,0.496],[1798152540,0.4971],[1798154340,0.495],[1798156140,0.4934],[1798157940,0.4944],[1798159740,0.4956],[1798161540,0.5213],[1798163340,0.5206],[1798165140,0.5212],[1798166940,0.5214],[1798168740,0.5345],[1798170540,0.5355],[1798172340,0.529],[1798174140,0.5263],[1798175940,0.529],[1798177740,0.5302],[1798179540,0.5317],[1798181340,0.5449],[1798183140,0.5537],[1798184940,0.5794],[1798186740,0.5833],[1798188540,0.5762],[1798190340,0.5603],[1798192140,0.5553],[1798193940,0.5679],[1798195740,0.5712],[1798197540,0.5838],[1798199340,0.5814],[1798201140,0.5918],[1798202940,0.6343],[1798204140,0.664],[1798204740,0.638],[1798206540,0.6249],[1798208340,0.6122],[1798210140,0.6117],[1798211940,0.5707],[1798213740,0.5561],[1798215540,0.5139],[1798217340,0.5095],[1798219140,0.5085],[1798220940,0.498],[1798222140,0.4917],[1798222740,0.4986],[1798224540,0.5022],[1798226340,0.503],[1798228140,0.5014],[1798229940,0.4986],[1798231740,0.496],[1798233540,0.4928],[1798235160,0.4923]],"lastV":138649.431928,"at":1798235304}</script>
+<script>
+{
+const G='0x983e9de990b9ac8d36d373db5d0b49a4d7f7d826',API='https://antseedstats.com/api/v1/',DAY=86400,$=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const nf=(n,d=0)=>Number(n).toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const usd=(n,d=0)=>(n<0?'-$':'$')+nf(Math.abs(n),d);
+const ant=n=>nf(n,n<10?2:0);
+const when=(ts,s)=>new Date(ts*1000).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23',...(s?{second:'2-digit'}:{})});
+const clock=(ts,s)=>new Date(ts*1000).toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hourCycle:'h23',...(s?{second:'2-digit'}:{})});
+const now=()=>Date.now()/1000;
+const num=v=>{const n=Number(v);if(v===null||v===undefined||v===''||!Number.isFinite(n))throw new Error('빈 값');return n};
+
+/* ---------- 데이터 ---------- */
+// 네 응답을 계산에 쓰는 한 덩어리로 정리
+function shape(rw,se,an,last){
+  const r=rw.data,b=r.budgets,s=se.data,p=s.pool,c=p.usage_cap,g=r.sellers.find(x=>x.account.toLowerCase()===G);
+  if(!g||r.degraded)throw new Error('집계 준비 중');
+  if(p.epoch!==r.epoch.number)throw new Error('주차가 서로 달라요');
+  const pts=(an.data.price_series?.points||[]),hiI=pts.reduce((a,q,i)=>q.usd>pts[a].usd?i:a,0),loI=pts.reduce((a,q,i)=>q.usd<pts[a].usd?i:a,0);
+  return{ep:num(r.epoch.number),start:num(r.epoch.starts_ts),end:num(r.epoch.ends_ts),E:num(r.epoch.emission_ants),ts:num(rw.meta.as_of_ts),V:num(b.usage_input_micro)/1e6,B:num(b.buyer_usage_ants),T:num(b.usage_target_micro)/1e6,acct:num(b.cap_bps)/1e4,Wb:num(r.buyer_weighted_points),Ws:num(r.seller_weighted_points),Gp:num(g.points_micro)/1e6,Gw:num(g.weighted_points),cap:num(c.cap_usdc),used:num(c.used_usdc),capped:!!c.capped,m:num(s.model_checks?.points_multiplier??1),px:num(an.data.price.usd),pxTs:num(an.data.price.as_of_ts),chg:an.data.price.change_24h_pct,series:pts.filter((_,i)=>i%6===0||i===pts.length-1||i===hiI||i===loI).map(q=>[q.ts,+(+q.usd).toFixed(4)]),lastV:last,at:now()};
+}
+let lastEp=null,lastV=null,keep=.1,poolsAt=0;
+async function rest(path){const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);try{const r=await fetch(API+path,{signal:c.signal,cache:'no-store'});if(!r.ok)throw Object.assign(new Error('HTTP '+r.status),{http:r.status});return await r.json()}finally{clearTimeout(t)}}
+async function readAll(get){
+  const [rw,se,an]=await Promise.all([get('rewards/current'),get('sellers/'+G),get('ants')]);
+  const n=rw.data.epoch.number-1;
+  if(lastEp!==n){lastV=null;try{const e=await get('epochs/'+n);lastV=num(e.data.buyer_points_micro)/1e6;lastEp=n}catch{}}
+  return shape(rw,se,an,lastV)}
+async function readKeep(){if(now()-poolsAt<3600)return;poolsAt=now();try{const j=await rest('staking/pools'),k=j.data.usage_cap_rules?.buyer_points_kept_above_cap_pct;if(Number.isFinite(k)){keep=k/100;draw()}}catch{}}
+
+/* ---------- 계산 ---------- */
+function base(s){
+  const wG=s.Gw/s.Gp,extra=s.capped?Math.max(0,(s.Wb-s.Ws)/wG):0; // 한도 뒤 구매자에게만 남은 포인트
+  const rec=s.Gp+extra,full=s.Gp+(keep>0?extra/keep:0),oth=Math.max(0,s.V-rec),Wo=Math.max(0,s.Wb-rec*wG);
+  const el=Math.max((s.ts-s.start)/DAY,.01),left=Math.max((s.end-s.ts)/DAY,0),early=el<.25&&s.lastV;
+  const day=early?s.lastV/7:(full+oth)/el;
+  return{wG,rec,oth,Wo,wo:oth>0?Wo/oth:wG*.1,el,left,day,share:full+oth>0?full/(full+oth):.6,early}}
+const buyers=(s,V)=>s.E*.05+s.E*.05*V/(V+s.T);
+function run(s,b,day,share){
+  const g=day*share,add=g*b.left,room=s.capped?0:Math.max(0,s.cap-s.used),under=Math.min(add,room),over=add-under;
+  const rec=b.rec+under+over*keep,othAdd=day*(1-share)*b.left,V=rec+b.oth+othAdd,W=rec*b.wG+b.Wo+othAdd*b.wo,B=buyers(s,V),pre=s.m*b.wG*B/W;
+  const f=s.capped||room<=0?0:g>0?s.ts+room/g*DAY:Infinity;
+  return{pre,post:pre*keep,B,cap:B*s.acct,fill:f,V}}
+function site(s,b){const pace=Math.max(s.V/b.el,(s.lastV||0)/7),Vp=s.V+pace*b.left;return s.m*b.wG*s.B/(s.Wb*Vp/s.V)}
+const fillT=(s,f)=>f===0?'이미 찼어요':f>=s.end?'이번 주엔 안 차요':f<now()?`${when(f)} (지남)`:when(f);
+
+/* ---------- 입력 ---------- */
+const F=[['day','남은 기간 하루 전체 사용액','$, 배수 포함',1000,100000,500],['share','그중 GesundAI 비중','%',1,99,1],['price','ANTS 가격','$',.01,2,.01],['pre','내가 한도 전에 쓰는 돈','$, 이번 주 이미 쓴 돈 포함',0,20000,50],['post','내가 한도 후에 쓰는 돈','$',0,20000,50]];
+const KEY='ants-stress-v1';let ov={pre:100,post:0},heat='pre',D=null;
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&typeof o==='object')for(const f of F)if(Number.isFinite(o[f[0]]))ov[f[0]]=o[f[0]]}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ov))}catch{}};
+$('ctl').innerHTML=F.map(([k,l,u,a,z,st])=>`<div class="f"><label for="n-${k}"><span>${l}</span><em id="t-${k}">${u}</em></label><div class="row"><input type="range" id="r-${k}" min="${a}" max="${z}" step="${st}" aria-label="${l} 슬라이더"><input type="number" inputmode="decimal" id="n-${k}" min="${a}" step="any"></div></div>`).join('');
+for(const [k,,,a] of F)for(const t of 'rn')$(t+'-'+k).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!Number.isFinite(v)||v<0)return;let x=Math.max(k==='pre'||k==='post'?0:a,v);if(k==='share')x=Math.min(99,x);ov[k]=x;save();draw(e.target.id)});
+$('reset').onclick=()=>{ov={pre:100,post:0};save();draw()};
+for(const [id,h] of [['hPre','pre'],['hPost','post']])$(id).onclick=()=>{heat=h;$('hPre').setAttribute('aria-pressed',h==='pre');$('hPost').setAttribute('aria-pressed',h==='post');draw()};
+
+/* ---------- 그리기 ---------- */
+function draw(from){
+  const s=D;if(!s)return;const b=base(s),over=s.end<=now();
+  const cur=run(s,b,b.day,b.share),st=site(s,b),leftPct=Math.max(0,100-s.used/s.cap*100);
+  $('ep').textContent=`· ${s.ep}주차`;$('left').textContent=nf(leftPct,1)+'%';
+  $('bar').style.width=Math.min(100,100-leftPct)+'%';$('usedT').textContent=nf(100-leftPct,1)+'% 사용';
+  const wp=Math.min(100,(s.ts-s.start)/(s.end-s.start)*100);$('wk').hidden=false;$('wk').style.left=wp+'%';$('wkT').textContent=`노란 선: 한 주의 ${nf(wp)}% 지남`;
+  $('meter').setAttribute('aria-label',`한도 ${nf(100-leftPct,1)}% 사용, 한 주의 ${nf(wp)}% 지남`);
+  const L=Math.max(0,s.cap-s.used);
+  $('leftUsd').innerHTML=`약 ${usd(L/s.m)}<small>포인트로는 ${nf(L)} / ${nf(s.cap)}</small>`;
+  $('fill').innerHTML=esc(over?'주차 마감':fillT(s,cur.fill))+`<small>${b.early?'지난주':'이번 주'} 평균 속도 기준</small>`;
+  $('px0').innerHTML=usd(s.px,3)+`<small>${clock(s.pxTs)} 가격</small>`;$('end').innerHTML=esc(when(s.end))+`<small>${over?'마감됐어요':remain(s.end-now())}</small>`;
+  $('px').textContent=usd(s.px,4);$('chg').textContent=s.chg==null?'':`24시간 ${s.chg>=0?'+':''}${nf(s.chg,1)}%`;$('pxAt').textContent=`${when(s.pxTs)} 기준`;
+  $('capNote').textContent=`지금 배수는 ${s.m}이라, 전체 한도 ${nf(s.cap)}포인트는 결제액 약 ${usd(s.cap/s.m)}예요.`;$('keepT').textContent=nf(keep*100)+'%';
+  const rows=[['한도 전에 정산된 돈',cur.pre,'한도가 차도 깎이지 않아요'],['한도 후에 정산된 돈',cur.post,`${nf(keep*100)}%만 인정돼요`],['사이트 방식 (한도 미반영)',st,'antseedpoints 계산을 따라 한 값이에요']];
+  $('est').innerHTML=rows.map(r=>`<div><span>${r[0]}</span><b>${nf(r[1],2)}</b><small>${r[2]}</small><small>≈ ${usd(r[1]*s.px,2)}</small></div>`).join('');
+  // 입력
+  const live={day:Math.round(b.day),share:Math.round(b.share*1000)/10,price:+s.px.toFixed(4)},v={...live,...ov};
+  for(const [k,,u] of F){for(const t of 'rn'){const e=$(t+'-'+k);if(e.id!==from&&document.activeElement!==e||!from&&e.type==='range')e.value=v[k]}$('t-'+k).textContent=k in live&&k in ov?`${u} · 직접 입력`:u}
+  const day='day' in ov?ov.day:b.day,share='share' in ov?ov.share/100:b.share,x=run(s,b,day,share);
+  // 결과
+  const capUsd=s.cap/s.m,moved=Math.max(0,v.pre-capUsd),pre=v.pre-moved,post=v.post+moved,raw=pre*x.pre+post*x.post,got=Math.min(raw,x.cap),spent=v.pre+v.post,val=got*v.price;
+  const notes=[];if(raw>x.cap)notes.push(`계정 상한 ${nf(x.cap)} ANTS에 걸려서 ${nf(raw-x.cap)} ANTS는 못 받아요.`);if(moved)notes.push(`한도 전체가 결제액 약 ${usd(capUsd)}라, 넘는 돈은 한도 후로 계산했어요.`);if(s.capped&&v.pre>0)notes.push('한도가 이미 찼어요. 지금 새로 쓰는 돈은 "한도 후" 칸에 넣어 주세요.');
+  $('out').innerHTML=`<div><p>내가 받을 ANTS</p><div class="n">${nf(got)}</div><p>≈ ${usd(val,val<100?2:0)}${spent>0?`, 쓴 돈의 ${nf(val/spent,2)}배`:''}</p></div><div><p>한도 전 $1에 <b>${nf(x.pre,2)}</b>, 한도 후 $1에 <b>${nf(x.post,2)}</b> ANTS</p><p>한도 차는 때: <b>${esc(fillT(s,x.fill))}</b></p><p>ANTS만으로 본전인 가격: <b>${usd(1/x.pre,3)}</b></p><p>계정 상한에 닿는 돈: <b>${usd(x.cap/x.pre)}</b></p></div>${notes.map(n=>`<p style="grid-column:1/-1">${n}</p>`).join('')}`;
+  // 시나리오
+  const sc=[['절반',b.day*.5],['지난주 속도',s.lastV?s.lastV/7:null],['이번 주 평균',b.day,1],['1.5배',b.day*1.5],['2배',b.day*2],['3배',b.day*3]].filter(r=>r[1]);if('day' in ov)sc.push(['직접 입력',ov.day]);
+  if(b.early)sc.splice(1,1);
+  sc.sort((p,q)=>p[1]-q[1]);const R=sc.map(r=>[...r.slice(0,2),!!r[2],run(s,b,r[1],share)]);
+  $('scen').innerHTML=R.map(r=>`<tr class="${r[2]?'base':''}"><td>${usd(r[1])}<small>${r[0]}</small></td><td>${esc(fillT(s,r[3].fill))}</td><td>${nf(r[3].pre,2)}<small>${usd(r[3].pre*v.price,2)}</small></td><td>${nf(r[3].post,2)}<small>${usd(r[3].post*v.price,2)}</small></td></tr>`).join('');
+  const P=[v.price*.5,v.price*.75,v.price,v.price*1.5,v.price*2],hd=['-50%','-25%','price' in ov?'입력값':'지금','+50%','+100%'];
+  $('heat').innerHTML=`<thead><tr><th>하루 사용액</th>${P.map((p,i)=>`<th>${usd(p,p<1?3:2)}<br>${hd[i]}</th>`).join('')}</tr></thead><tbody>`+R.map(r=>`<tr><td>${usd(r[1])}<small>${r[0]}</small></td>${P.map((p,i)=>{const z=r[3][heat]*p;return`<td class="${z>=2?'g2':z>=1?'g1':z>=.5?'r1':'r2'}${r[2]&&i===2?' now':''}">${usd(z,2)}</td>`}).join('')}</tr>`).join('')+'</tbody>';
+  spark();status();
+}
+const remain=t=>t<=0?'':t>=DAY?`${Math.floor(t/DAY)}일 ${Math.floor(t%DAY/3600)}시간 남음`:`${Math.floor(t/3600)}시간 ${Math.floor(t%3600/60)}분 남음`;
+let pt=[];
+function spark(){
+  const q=D?.series||[],e=$('svg'),w=e.clientWidth,h=170;if(q.length<2||!w){e.innerHTML='';return}
+  const lo=Math.min(...q.map(p=>p[1])),hi=Math.max(...q.map(p=>p[1])),t0=q[0][0],t1=q.at(-1)[0],r=(hi-lo)||hi*.01,X=t=>4+(t-t0)/(t1-t0)*(w-8),Y=v=>26+(hi-v)/r*(h-72);
+  pt=q.map(p=>[X(p[0]),Y(p[1]),p]);const d=pt.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(''),H=pt.reduce((a,p)=>p[2][1]>a[2][1]?p:a),Lw=pt.reduce((a,p)=>p[2][1]<a[2][1]?p:a),an=x=>x<50?'start':x>w-50?'end':'middle',tx='font-size="13" fill="var(--mute)"';
+  e.innerHTML=`<line x1="0" x2="${w}" y1="${h-24}" y2="${h-24}" stroke="var(--line)"/><path d="${d}" fill="none" stroke="var(--series)" stroke-width="2" stroke-linejoin="round"/><circle cx="${pt.at(-1)[0]}" cy="${pt.at(-1)[1]}" r="4" fill="var(--series)" stroke="var(--bg)" stroke-width="2"/><text x="${H[0]}" y="${H[1]-8}" text-anchor="${an(H[0])}" ${tx}>최고 ${usd(H[2][1],3)}</text><text x="${Lw[0]}" y="${Lw[1]+17}" text-anchor="${an(Lw[0])}" ${tx}>최저 ${usd(Lw[2][1],3)}</text><text x="0" y="${h-6}" ${tx}>${when(t0)}</text><text x="${w}" y="${h-6}" text-anchor="end" ${tx}>${clock(t1)}</text><line id="cr" y1="14" y2="${h-24}" stroke="var(--mute)" visibility="hidden"/>`}
+$('svg').addEventListener('pointermove',e=>{if(!pt.length)return;const x=e.offsetX,p=pt.reduce((a,b)=>Math.abs(b[0]-x)<Math.abs(a[0]-x)?b:a),c=$('cr'),t=$('tip');c.setAttribute('x1',p[0]);c.setAttribute('x2',p[0]);c.setAttribute('visibility','visible');t.hidden=false;t.textContent=`${clock(p[2][0])} ${usd(p[2][1],4)}`;t.style.left=Math.max(0,Math.min(p[0]-55,$('svg').clientWidth-125))+'px'});
+$('svg').addEventListener('pointerleave',()=>{$('tip').hidden=true;$('cr')?.setAttribute('visibility','hidden')});
+const spRO=new ResizeObserver(spark);spRO.observe($('svg'));
+
+/* ---------- 상태 ---------- */
+let fail='',busy=false,fresh=false;
+function status(){
+  const s=D,age=s?now()-s.at:0,h=$('head');let k,t,n='';
+  const late=s&&now()-s.ts>3600,ended=s&&s.end<=now();
+  if(!s){k=fail?'fail':'load';t=fail?'데이터를 못 읽었어요':'불러오는 중'}
+  else if(!fresh){k='saved';t='저장된 값, 실시간 아님'}
+  else if(fail||age>200){k='stale';t=`갱신 멈춤, ${ago(age)} 값`}
+  else if(late){k='stale';t='사이트 집계가 늦어요'}
+  else{k='live';t=`실시간, ${ago(age)} 갱신`}
+  if(s&&ended)n='이 주차는 이미 마감됐어요. 아래 숫자는 지난 주차 값이고, 새 주차 데이터가 오면 바뀌어요.';
+  else if(fail)n=`최신 값을 못 가져왔어요 (${fail}). ${s?'마지막으로 읽은 값을 그대로 보여주고, ':''}1분마다 다시 시도해요.`;
+  else if(late&&fresh)n=`사이트의 체인 집계가 ${when(s.ts)}에 멈춰 있어요. 그 뒤 사용액은 아직 빠져 있어요.`;
+  h.dataset.s=k;$('stxt').textContent=t;$('ntxt').textContent=n;$('notice').hidden=!n;
+  $('asof').textContent=s?`사용액 집계 ${when(s.ts)} · 읽은 시각 ${clock(s.at,1)}`:'아직 읽은 데이터가 없어요';
+}
+const ago=a=>a<10?'방금':a<60?`${Math.floor(a)}초 전`:a<3600?`${Math.floor(a/60)}분 전`:a<DAY?`${Math.floor(a/3600)}시간 전`:`${Math.floor(a/DAY)}일 전`;
+async function tick(user){
+  if(busy)return;busy=true;$('refresh').disabled=true;
+  try{
+    const d=await readAll(rest);
+    D=d;fresh=true;fail='';keepLast(d);draw();readKeep();
+  }catch(e){fail=e.http===429?'요청이 너무 잦아요':e.http?'사이트 오류 '+e.http:e.name==='AbortError'?'응답이 없어요':e instanceof TypeError?'연결 안 됨':String(e.message||e.code||'알 수 없는 오류').slice(0,60)}
+  finally{busy=false;$('refresh').disabled=false;status()}
+}
+const LK='ants-last-v1',keepLast=d=>{try{localStorage.setItem(LK,JSON.stringify(d))}catch{}};
+// 저장된 값: 이 기기에서 마지막으로 읽은 값과 만들 때 넣은 값 중 새것
+{let a=null,b=null;try{a=JSON.parse($('snap').textContent)}catch{}try{b=JSON.parse(localStorage.getItem(LK))}catch{}
+ D=[a,b].filter(x=>x&&x.at&&x.series&&x.Gp).sort((x,y)=>y.at-x.at)[0]||null;if(D)try{draw()}catch{D=null}}
+$('refresh').onclick=()=>tick(true);
+setInterval(()=>{if(!document.hidden)tick()},60000);setInterval(()=>{if(D)status()},5000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!D||now()-D.at>45))tick()});
+tick();
+}
+</script>
+</body>
+</html>
