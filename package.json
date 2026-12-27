@@ -1,0 +1,9 @@
+{
+  "name": "ants-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ANTS 남은 한도, 시세, 스트레스 테스트 현황판",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=22" }
+}
