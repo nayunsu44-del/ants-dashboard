@@ -3,179 +3,1155 @@
 <head>
 <meta charset="utf-8">
 <title>ANTS 파밍 현황판</title>
-<meta name="description" content="GesundAI 풀의 남은 AIP-7 한도, ANTS 시세, $1당 예상 ANTS를 보여주는 한국어 현황판이에요. 하루 사용액, 비중, 시세, 내 사용액을 바꿔 보는 스트레스 테스트 계산기와 시나리오 표가 있어요. 파란 상단 띠와 한도 막대, 시세 선 그래프로 된 대시보드예요.">
+<meta name="description" content="GesundAI 풀의 남은 AIP-7 한도, ANTS 시세, $1당 예상 ANTS를 보여주는 한국어 현황판이에요. 하루 사용액, 비중, 시세, 내 사용액을 바꿔 보는 스트레스 테스트 계산기와 시나리오 표가 있어요.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0f1530,#eef1ff);--mute:light-dark(#545b78,#a3abc9);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#d5dcf3,#2a3252);--strip:light-dark(#1240e0,#0f2fa8);--accent:light-dark(#1240e0,#7d9bff);--series:light-dark(#257de0,#338ced);--good:light-dark(#dbe8ff,#1b3570);--good2:light-dark(#aecbff,#27509f);--bad:light-dark(#ffe6d8,#4a2a1a);--bad2:light-dark(#ffcbb0,#6d3a20);--warn:light-dark(#fff1cc,#4a3a0c)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
-.band{padding-block:28px;padding-inline:max(16px,calc((100% - 1080px)/2))}
-.strip{background:var(--strip);color:#fff;padding-block:20px 26px}
-h1{font-size:20px;line-height:1.2;margin:0;font-weight:600}
-h2{font-size:24px;line-height:1.25;margin:0 0 6px;font-weight:700}
-p{margin:0 0 12px;max-width:68ch}
-.mute{color:var(--mute);font-size:14px}
-.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
-#state{display:flex;align-items:center;gap:8px;font-size:14px;background:#ffffff26;border-radius:6px;padding:4px 10px}
-#dot{width:9px;height:9px;border-radius:50%;background:#fff;flex:none}
-[data-s=live] #dot{background:#7dffb0}[data-s=saved] #dot,[data-s=stale] #dot{background:#ffd34d}[data-s=fail] #dot{background:#ff9d7a}
-#notice{background:var(--warn);color:var(--ink);padding-block:14px;font-size:15px}
-#notice[hidden]{display:none}#notice p{margin:0}#notice a{color:inherit}
-.hero{display:grid;gap:22px;margin-top:20px}
-.big{font-size:clamp(52px,15vw,84px);line-height:1;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.lab{font-size:15px;opacity:.9}
-.meter{height:22px;background:#ffffff38;border-radius:4px;position:relative;margin:14px 0 6px}
-.meter i{display:block;height:100%;background:#fff;border-radius:4px;width:0}
-.meter b{position:absolute;top:-6px;bottom:-6px;width:2px;background:#ffd34d}
-.mk{display:flex;justify-content:space-between;gap:12px;font-size:14px}
-.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin:0}
-.facts div{border-top:1px solid #ffffff59;padding-top:8px}
-dt{font-size:14px;opacity:.9}dd{margin:0;font-size:19px;font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums}dd small{display:block;font-size:13px;font-weight:400;opacity:.9}
-.grid2{display:grid;gap:28px}
-.price{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
-.price strong{font-size:44px;line-height:1.1;font-variant-numeric:tabular-nums}
-#chart{position:relative}#chart svg{display:block;width:100%;height:170px;touch-action:pan-y}
-#hchart{position:relative;margin-top:6px}#hchart svg{display:block;width:100%;height:190px;touch-action:pan-y}
-.hr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin:14px 0 10px}.hr div{border-top:1px solid var(--line);padding-top:8px}.hr dt{color:var(--mute);opacity:1}.hr dd{font-size:24px}
-#tip,#htip{position:absolute;top:0;background:var(--ink);color:var(--bg);font-size:13px;padding:3px 8px;border-radius:4px;pointer-events:none;white-space:nowrap}
-#tip[hidden],#htip[hidden]{display:none}
-.est{display:grid;gap:0}
-.est>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:13px 0;border-top:1px solid var(--line);align-items:baseline}
-.est b{font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums;text-align:right}
-.est span{font-weight:600}.est small{color:var(--mute);font-size:14px}.est small:last-child{text-align:right}
-.zone{background:var(--zone)}
-.ctl{display:grid;gap:18px 28px;margin:18px 0}
-.f label{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px;margin-bottom:4px}
-.f label em{font-style:normal;font-weight:400;font-size:13px;color:var(--mute)}
-.row{display:flex;align-items:center;gap:12px}
-input[type=number]{font:inherit;font-size:16px;width:112px;flex:none;height:44px;padding:0 10px;border:1px solid var(--mute);border-radius:6px;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
-input[type=range]{flex:1;height:44px;accent-color:var(--accent);margin:0}
-button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
-button[aria-pressed=true]{background:var(--strip);color:#fff;border-color:var(--strip)}
-.strip button{border-color:#ffffff8c;color:#fff}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.strip :focus-visible{outline-color:#fff}
-.btns{display:flex;flex-wrap:wrap;gap:8px}.btns[hidden]{display:none}
-.out{background:var(--strip);color:#fff;border-radius:8px;padding:18px;display:grid;gap:14px}
-.out .n{font-size:38px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
-.out p{margin:0;font-size:15px}
-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
-th,td{padding:10px 6px;text-align:right;border-bottom:1px solid var(--line);line-height:1.3}
-th{font-weight:500;color:var(--mute);font-size:13px;vertical-align:bottom}
-th:first-child,td:first-child{text-align:left;padding-left:0}
-td:first-child{font-weight:600}td small{display:block;color:var(--mute);font-size:13px;font-weight:400}
-tr.base td{background:var(--good)}tr.base td:first-child{padding-left:8px}
-#heat td{text-align:center;border:2px solid var(--bg);padding:11px 2px}#heat td:first-child{text-align:left;padding-left:0}
-#heat th{text-align:center;padding-inline:2px}#heat th:first-child{text-align:left}
-.g1{background:var(--good)}.g2{background:var(--good2)}.r1{background:var(--bad)}.r2{background:var(--bad2)}
-.now{outline:2px solid var(--ink);outline-offset:-3px;font-weight:700}
-details{border-top:1px solid var(--line);padding:4px 0}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
-summary::before{content:"+";width:22px;color:var(--accent);font-size:20px}details[open] summary::before{content:"−"}
-details li{margin-bottom:6px}ul{padding-left:20px;margin:0 0 12px}
-section a{color:var(--accent)}
-@media(min-width:760px){.hero{grid-template-columns:1.15fr 1fr;align-items:end;gap:48px}.grid2{grid-template-columns:1fr 1fr;gap:56px}.hr{grid-template-columns:repeat(4,minmax(0,1fr))}.ctl{grid-template-columns:1fr 1fr}.out{grid-template-columns:1fr 1fr}table{font-size:15px}.band{padding-block:40px}.strip{padding-block:22px 34px}}
+/* =========================================================
+   Design Tokens
+   Inspired by:
+   - modulify.ai/templates (Finance / Metric / Console layout)
+   - motionin.design (Restrained single accent, crisp physics)
+   - neaticons.com (1.75px rounded-line iconography)
+   - cta.gallery (High-contrast summary & primary actions)
+   ========================================================= */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f4f6fb, #0a0d14);
+  --surface: light-dark(#ffffff, #121722);
+  --surface-2: light-dark(#f8f9fd, #171d2b);
+  --surface-hover: light-dark(#eef2fa, #1c2436);
+  --ink: light-dark(#0e1326, #eef2ff);
+  --ink-2: light-dark(#343c56, #c5cde3);
+  --mute: light-dark(#626b88, #8c96b2);
+  --line: light-dark(#e3e7f2, #222a3d);
+  --line-strong: light-dark(#cfd6e8, #303b54);
+
+  /* Single restrained signature accent */
+  --accent: light-dark(#1d4ed8, #6b93ff);
+  --accent-solid: light-dark(#1a44cc, #214be0);
+  --accent-ink: #ffffff;
+  --accent-soft: light-dark(#e8eeff, #172347);
+  --series: light-dark(#2563eb, #5b8eff);
+  --series-fill: light-dark(rgba(37, 99, 235, 0.14), rgba(91, 142, 255, 0.18));
+
+  /* Semantic tokens */
+  --ok: light-dark(#0f9d63, #34d399);
+  --ok-soft: light-dark(#e6f8f0, #0d2b20);
+  --warn: light-dark(#b47000, #fbbf24);
+  --warn-soft: light-dark(#fff6df, #2e2208);
+  --bad: light-dark(#c8402e, #f87171);
+  --bad-soft: light-dark(#fdebe8, #351613);
+
+  /* Heatmap ramp */
+  --g1: light-dark(#e4eeff, #182b57);
+  --g2: light-dark(#bad3ff, #23438a);
+  --r1: light-dark(#ffece1, #3f2318);
+  --r2: light-dark(#ffd0b5, #61321f);
+
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --shadow-sm: light-dark(0 1px 2px rgba(14, 19, 38, 0.04), 0 1px 2px rgba(0, 0, 0, 0.25));
+  --shadow: light-dark(0 4px 16px -4px rgba(14, 19, 38, 0.07), 0 8px 24px -6px rgba(0, 0, 0, 0.45));
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --maxw: 1120px;
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.55 "IBM Plex Sans KR", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  overflow-x: clip;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding-inline: 16px;
+}
+
+/* ---------- Icons (neaticons-inspired 1.75px rounded-line) ---------- */
+.ic {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  transition: transform 0.22s var(--ease);
+}
+.ic-sm { width: 15px; height: 15px; }
+
+/* ---------- Sticky Top Bar ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 62px;
+  padding-block: 8px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: inherit;
+}
+.brand-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--accent-solid);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--accent-solid) 35%, transparent);
+}
+.brand h1 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.brand small {
+  display: block;
+  font-size: 11px;
+  color: var(--mute);
+  font-weight: 500;
+}
+
+.navlinks {
+  display: none;
+  align-items: center;
+  gap: 4px;
+}
+.navlinks a {
+  text-decoration: none;
+  color: var(--mute);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 10px;
+  border-radius: 8px;
+  transition: color 0.16s, background 0.16s;
+}
+.navlinks a:hover { color: var(--ink); background: var(--surface-hover); }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#state {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+#dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mute);
+  flex: none;
+}
+[data-s="live"] #dot { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent); }
+[data-s="saved"] #dot, [data-s="stale"] #dot { background: var(--warn); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 22%, transparent); }
+[data-s="fail"] #dot { background: var(--bad); box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 22%, transparent); }
+
+/* ---------- Buttons ---------- */
+button {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 0.16s, border-color 0.16s, color 0.16s, transform 0.12s var(--ease);
+}
+button:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: var(--mute);
+}
+button:active:not(:disabled) { transform: scale(0.98); }
+button:disabled { opacity: 0.6; cursor: wait; }
+button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  background: var(--accent-solid);
+  border-color: var(--accent-solid);
+  color: var(--accent-ink);
+}
+.btn-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent-solid) 88%, #000);
+  border-color: color-mix(in srgb, var(--accent-solid) 88%, #000);
+}
+.btn-icon {
+  width: 36px;
+  padding: 0;
+}
+.btn-refresh.loading .ic {
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Segmented toggle */
+.seg {
+  display: inline-flex;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+}
+.seg button {
+  min-height: 32px;
+  border: 0;
+  background: transparent;
+  color: var(--mute);
+  border-radius: 7px;
+  padding: 0 12px;
+}
+.seg button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ---------- Notice Banner ---------- */
+#notice {
+  margin-top: 14px;
+  background: var(--warn-soft);
+  border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+  color: var(--ink);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  font-size: 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+#notice[hidden] { display: none; }
+#notice p { margin: 0; }
+#notice .ic { color: var(--warn); margin-top: 2px; }
+
+/* ---------- Main Layout ---------- */
+main { padding-block: 22px 64px; display: grid; gap: 20px; }
+
+/* Cards */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+.card:hover {
+  border-color: var(--line-strong);
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 16px;
+}
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.section-title .ic-box {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.section-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.section-head p, .mute {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--mute);
+  line-height: 1.5;
+}
+
+/* ---------- Hero Overview ---------- */
+.hero-grid {
+  display: grid;
+  gap: 14px;
+}
+.hero-main {
+  background: var(--accent-solid);
+  color: #fff;
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  box-shadow: 0 12px 32px -12px color-mix(in srgb, var(--accent-solid) 48%, transparent);
+  position: relative;
+  overflow: hidden;
+}
+.hero-main-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.hero-lab {
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0.92;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ep-tag {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+}
+.big {
+  font-size: clamp(48px, 11vw, 76px);
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  margin-top: 8px;
+}
+.meter {
+  height: 14px;
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  position: relative;
+  margin: 18px 0 8px;
+}
+.meter i {
+  display: block;
+  height: 100%;
+  background: #fff;
+  border-radius: 999px;
+  width: 0;
+  transition: width 0.7s var(--ease);
+}
+.meter b {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  width: 3px;
+  border-radius: 2px;
+  background: #ffd34d;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-solid) 65%, transparent);
+  transition: left 0.5s var(--ease);
+}
+.mk {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  opacity: 0.92;
+}
+.hero-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 12px;
+  opacity: 0.88;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.fact-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.2s, transform 0.2s var(--ease);
+}
+.fact-card:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-1px);
+}
+.fact-card dt {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--mute);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.fact-card dd {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.fact-card dd small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--mute);
+}
+
+/* ---------- 2-Col Analytics ---------- */
+.grid2 {
+  display: grid;
+  gap: 14px;
+}
+
+.est {
+  display: grid;
+  gap: 8px;
+}
+.est-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  align-items: baseline;
+  transition: background 0.16s, border-color 0.16s;
+}
+.est-row:hover {
+  background: var(--surface-hover);
+  border-color: var(--line-strong);
+}
+.est-row.featured {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 28%, transparent);
+}
+.est-row span { font-weight: 600; font-size: 14px; }
+.est-row b {
+  font-size: 26px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  text-align: right;
+}
+.est-row small { color: var(--mute); font-size: 12px; }
+.est-row small:last-child { text-align: right; font-weight: 600; color: var(--ink-2); }
+
+.price-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+  margin-bottom: 4px;
+}
+.price-head strong {
+  font-size: 38px;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+.delta-pill {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+  background: var(--surface-2);
+  color: var(--mute);
+}
+.delta-pill.up { background: var(--ok-soft); color: var(--ok); }
+.delta-pill.down { background: var(--bad-soft); color: var(--bad); }
+
+#chart, #hchart { position: relative; margin-top: 10px; }
+#chart svg { display: block; width: 100%; height: 185px; touch-action: pan-y; }
+#hchart svg { display: block; width: 100%; height: 195px; touch-action: pan-y; }
+#tip, #htip {
+  position: absolute;
+  top: 0;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 6px;
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: var(--shadow);
+}
+#tip[hidden], #htip[hidden] { display: none; }
+
+/* ---------- Hourly Strip ---------- */
+.hr {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 14px;
+}
+.hr div {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+.hr dt { font-size: 12px; color: var(--mute); margin: 0; }
+.hr dd {
+  margin: 4px 0 0;
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.hr dd small {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--mute);
+  margin-left: 4px;
+}
+
+/* ---------- Stress Test Studio ---------- */
+.stress-grid {
+  display: grid;
+  gap: 18px;
+}
+.ctl {
+  display: grid;
+  gap: 14px;
+}
+.f {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  transition: border-color 0.16s;
+}
+.f:focus-within {
+  border-color: var(--accent);
+}
+.f label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+.f label em {
+  font-style: normal;
+  font-weight: 500;
+  font-size: 11px;
+  color: var(--mute);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 7px;
+  white-space: nowrap;
+}
+.f label em.manual {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+input[type="range"] {
+  flex: 1;
+  height: 36px;
+  accent-color: var(--accent-solid);
+  margin: 0;
+  cursor: pointer;
+}
+input[type="number"] {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  width: 104px;
+  flex: none;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.btns[hidden] { display: none; }
+
+.out {
+  background: var(--accent-solid);
+  color: #fff;
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  box-shadow: 0 12px 30px -12px color-mix(in srgb, var(--accent-solid) 45%, transparent);
+}
+.out-kicker {
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0.88;
+  margin: 0;
+}
+.out .n {
+  font-size: clamp(38px, 8vw, 52px);
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  margin: 4px 0 6px;
+}
+.out-sub {
+  font-size: 14px;
+  opacity: 0.92;
+  margin: 0;
+}
+.out-stats {
+  display: grid;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 13px;
+}
+.out-stats p {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.out-stats span { opacity: 0.85; }
+.out-stats b { font-variant-numeric: tabular-nums; text-align: right; }
+.out-note {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 1.45;
+  margin: 0;
+}
+
+/* ---------- Tables & Heatmap ---------- */
+.tbl-wrap {
+  overflow-x: auto;
+  margin-inline: -4px;
+  padding-inline: 4px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  font-size: 13.5px;
+}
+th, td {
+  padding: 11px 8px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+  line-height: 1.35;
+}
+th {
+  font-weight: 600;
+  color: var(--mute);
+  font-size: 12px;
+  vertical-align: bottom;
+}
+th:first-child, td:first-child { text-align: left; padding-left: 4px; }
+td:first-child { font-weight: 600; }
+td small { display: block; color: var(--mute); font-size: 11.5px; font-weight: 400; margin-top: 2px; }
+tbody tr:last-child td { border-bottom: 0; }
+tr.base td {
+  background: var(--accent-soft);
+  border-bottom-color: color-mix(in srgb, var(--accent) 20%, transparent);
+}
+tr.base td:first-child { border-top-left-radius: 8px; border-bottom-left-radius: 8px; padding-left: 10px; }
+tr.base td:last-child { border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
+
+#heat {
+  border-collapse: separate;
+  border-spacing: 5px;
+  margin: -5px;
+  width: calc(100% + 10px);
+}
+#heat th {
+  border: 0;
+  text-align: center;
+  padding: 4px 2px 6px;
+}
+#heat th:first-child { text-align: left; padding-left: 2px; }
+#heat td {
+  border: 0;
+  text-align: center;
+  padding: 11px 4px;
+  border-radius: 9px;
+  font-weight: 600;
+  font-size: 13px;
+}
+#heat td:first-child {
+  text-align: left;
+  background: transparent;
+  padding-left: 2px;
+}
+.g1 { background: var(--g1); }
+.g2 { background: var(--g2); }
+.r1 { background: var(--r1); }
+.r2 { background: var(--r2); }
+.now {
+  box-shadow: inset 0 0 0 2px var(--ink);
+  font-weight: 700;
+}
+
+/* ---------- Accordion ---------- */
+.faq { display: grid; }
+details {
+  border-top: 1px solid var(--line);
+}
+details:first-child { border-top: 0; }
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  list-style: none;
+  padding-block: 6px;
+}
+summary::-webkit-details-marker { display: none; }
+summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-right: 1.75px solid var(--mute);
+  border-bottom: 1.75px solid var(--mute);
+  transform: rotate(45deg);
+  transition: transform 0.2s var(--ease), border-color 0.2s;
+  flex: none;
+  margin-right: 4px;
+}
+details[open] summary::after {
+  transform: rotate(-135deg);
+  border-color: var(--accent);
+}
+details p, details ul {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+  line-height: 1.65;
+  max-width: 72ch;
+}
+details ul { padding-left: 18px; }
+details li { margin-bottom: 5px; }
+section a { color: var(--accent); text-underline-offset: 2px; }
+
+.foot {
+  text-align: center;
+  font-size: 12px;
+  color: var(--mute);
+  padding: 18px 0 10px;
+}
+
+/* ---------- Entrance Animation ---------- */
+.reveal {
+  animation: rise 0.45s var(--ease) both;
+}
+.d1 { animation-delay: 0.05s; }
+.d2 { animation-delay: 0.1s; }
+.d3 { animation-delay: 0.15s; }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { animation: none; }
+  .meter i, .meter b, .ic, button, .fact-card { transition: none; }
+  .btn-refresh.loading .ic { animation: none; }
+}
+
+/* ---------- Responsive ---------- */
+@media (min-width: 760px) {
+  .wrap { padding-inline: 24px; }
+  .navlinks { display: flex; }
+  .card { padding: 24px; }
+  .hero-grid { grid-template-columns: 1.15fr 1fr; gap: 16px; }
+  .grid2 { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .hr { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .stress-grid { grid-template-columns: 1.35fr 0.95fr; align-items: start; }
+  .ctl { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .out { position: sticky; top: 82px; }
+}
+@media (max-width: 520px) {
+  #state span { max-width: 112px; overflow: hidden; text-overflow: ellipsis; }
+  .brand small { display: none; }
+  .refresh-label { display: none; }
+  #refresh { width: 36px; padding: 0; }
+}
 </style>
 </head>
 <body>
-<header class="band strip" id="head" data-s="load">
-  <div class="top"><h1>ANTS 파밍 현황판</h1><div id="state" role="status"><i id="dot"></i><span id="stxt">불러오는 중</span></div></div>
-  <div class="hero">
-    <div>
-      <div class="lab">GesundAI 남은 한도 <span id="ep"></span></div>
-      <div class="big" id="left">–</div>
-      <div class="meter" id="meter" role="img"><i id="bar"></i><b id="wk" hidden></b></div>
-      <div class="mk"><span id="usedT">–</span><span id="wkT">–</span></div>
+
+<header class="topbar" id="head" data-s="load">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#overview">
+      <div class="brand-mark" aria-hidden="true">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M4 17l5-5 4 4 7-8"/><path d="M14 8h6v6"/></svg>
+      </div>
+      <div>
+        <h1>ANTS 파밍 현황판</h1>
+        <small>GesundAI · AIP-7 한도 모니터</small>
+      </div>
+    </a>
+
+    <nav class="navlinks" aria-label="섹션 이동">
+      <a href="#overview">개요</a>
+      <a href="#analytics">예상·시세</a>
+      <a href="#hourly">시간당</a>
+      <a href="#stress">스트레스 테스트</a>
+      <a href="#guide">읽는 법</a>
+    </nav>
+
+    <div class="top-actions">
+      <div id="state" role="status"><i id="dot"></i><span id="stxt">불러오는 중</span></div>
+      <button id="themeBtn" class="btn-icon" type="button" aria-label="화면 테마 전환" title="라이트/다크 전환">
+        <svg class="ic ic-sm" id="themeIc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+      <button id="refresh" class="btn-primary btn-refresh" type="button">
+        <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        <span class="refresh-label">지금 새로고침</span>
+      </button>
     </div>
-    <dl class="facts">
-      <div><dt>남은 금액 (실제 결제액)</dt><dd id="leftUsd">–</dd></div>
-      <div><dt>이 속도면 다 차는 때</dt><dd id="fill">–</dd></div>
-      <div><dt>ANTS 시세</dt><dd id="px0">–</dd></div>
-      <div><dt>이번 주 마감</dt><dd id="end">–</dd></div>
-    </dl>
   </div>
-  <div class="top" style="margin-top:20px"><span id="asof" style="font-size:14px">–</span><button id="refresh" type="button">지금 새로고침</button></div>
 </header>
-<div id="notice" class="band" hidden><p id="ntxt"></p></div>
 
-<section class="band"><div class="grid2">
-  <div>
-    <h2>$1 쓰면 몇 ANTS인가요</h2>
-    <p class="mute">GesundAI에 쓴 돈 기준, 목요일 마감 때 예상이에요. 이번 주 평균 속도가 이어진다고 봤어요.</p>
-    <div class="est" id="est"></div>
+<div class="wrap">
+  <div id="notice" hidden role="alert">
+    <svg class="ic" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+    <p id="ntxt"></p>
   </div>
-  <div>
-    <h2>ANTS 시세</h2>
-    <div class="price"><strong id="px">–</strong><span id="chg"></span></div>
-    <p class="mute" id="pxAt">–</p>
-    <div id="chart"><svg id="svg" role="img" aria-label="최근 24시간 ANTS 시세"></svg><div id="tip" hidden></div></div>
-  </div>
-</div></section>
+</div>
 
-<section class="band" style="padding-top:0">
-  <h2>시간당 사용액</h2>
-  <p class="mute">실제로 결제된 금액을 한 시간 평균으로 나눈 값이에요. 검증 배수는 안 곱했어요. <span id="hNote"></span></p>
-  <dl class="hr" id="hr"></dl>
-  <div id="hchart"><svg id="hsvg" role="img" aria-label="GesundAI 시간당 사용액 막대 그래프"></svg><div id="htip" hidden></div></div>
-  <p class="mute">막대 너비가 구간 길이예요. 이 페이지를 열어 둔 동안 한 시간마다 이 브라우저에만 기록이 쌓이고, 그만큼 막대가 잘게 나뉘어요. 전체 값은 기록이 쌓인 구간부터 나와요.</p>
-  <details><summary>구간별로 보기</summary><table><thead><tr><th>구간</th><th>GesundAI 시간당</th><th>전체 시간당</th></tr></thead><tbody id="hrows"></tbody></table></details>
-</section>
+<main class="wrap">
+  <!-- Overview / Hero -->
+  <section id="overview" class="hero-grid reveal">
+    <div class="hero-main">
+      <div>
+        <div class="hero-main-top">
+          <div class="hero-lab">GesundAI 남은 한도</div>
+          <span class="ep-tag" id="ep">–</span>
+        </div>
+        <div class="big" id="left">–</div>
+        <div class="meter" id="meter" role="img"><i id="bar"></i><b id="wk" hidden></b></div>
+        <div class="mk"><span id="usedT">–</span><span id="wkT">–</span></div>
+      </div>
+      <div class="hero-foot">
+        <span id="asof">–</span>
+        <span>1분마다 자동 갱신</span>
+      </div>
+    </div>
 
-<section class="band zone">
-  <h2>스트레스 테스트</h2>
-  <p class="mute">값을 바꾸면 아래 결과와 표가 바로 바뀌어요. 손대지 않은 칸은 최신 값을 따라가고, 찬 뒤 사용액은 차기 전과 같게 둬요.</p>
-  <div class="ctl" id="ctl"></div>
-  <div class="btns"><button id="reset" type="button">최신 값으로 되돌리기</button><button id="useH" type="button" hidden></button></div>
-  <div class="out" id="out" style="margin-top:18px" aria-live="polite"></div>
-</section>
+    <dl class="facts">
+      <div class="fact-card">
+        <dt><svg class="ic ic-sm" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>남은 금액 (실제 결제액)</dt>
+        <dd id="leftUsd">–</dd>
+      </div>
+      <div class="fact-card">
+        <dt><svg class="ic ic-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>이 속도면 다 차는 때</dt>
+        <dd id="fill">–</dd>
+      </div>
+      <div class="fact-card">
+        <dt><svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/></svg>ANTS 시세</dt>
+        <dd id="px0">–</dd>
+      </div>
+      <div class="fact-card">
+        <dt><svg class="ic ic-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>이번 주 마감</dt>
+        <dd id="end">–</dd>
+      </div>
+    </dl>
+  </section>
 
-<section class="band">
-  <h2>사용 속도가 달라지면</h2>
-  <p class="mute">위에 넣은 차기 전, 찬 뒤 사용액에 같은 배수를 곱한 결과예요. 색칠한 줄이 지금 입력값이에요.</p>
-  <table><thead><tr><th>하루 전체 사용액</th><th>한도 차는 때</th><th>한도 전 $1</th><th>한도 후 $1</th></tr></thead><tbody id="scen"></tbody></table>
-</section>
+  <!-- Estimates & Price Chart -->
+  <section id="analytics" class="grid2 reveal d1">
+    <div class="card">
+      <div class="section-head">
+        <div>
+          <div class="section-title">
+            <span class="ic-box"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9.5a3 3 0 0 0-3-1.5c-1.7 0-3 .9-3 2s1.3 1.7 3 2 3 .9 3 2-1.3 2-3 2a3 3 0 0 1-3-1.5M12 6.5v11"/></svg></span>
+            <h2>$1 쓰면 몇 ANTS인가요</h2>
+          </div>
+          <p>GesundAI에 쓴 돈 기준, 목요일 마감 때 예상이에요. 이번 주 평균 속도가 이어진다고 봤어요.</p>
+        </div>
+      </div>
+      <div class="est" id="est"></div>
+    </div>
 
-<section class="band" style="padding-top:0">
-  <h2>속도와 시세가 같이 바뀌면</h2>
-  <p class="mute">$1 쓴 돈이 ANTS 가치로 얼마가 되는지예요. 파란 칸은 $1 이상, 주황 칸은 $1 미만이고, 테두리가 지금 입력값이에요. AI를 쓴 가치는 뺐어요.</p>
-  <div class="btns" style="margin-bottom:12px"><button type="button" id="hPre" aria-pressed="true">한도 전에 쓴 돈</button><button type="button" id="hPost" aria-pressed="false">한도 후에 쓴 돈</button></div>
-  <table id="heat"></table>
-</section>
+    <div class="card">
+      <div class="section-head" style="margin-bottom:8px">
+        <div>
+          <div class="section-title">
+            <span class="ic-box"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span>
+            <h2>ANTS 시세</h2>
+          </div>
+        </div>
+        <span class="mute" id="pxAt">–</span>
+      </div>
+      <div class="price-head">
+        <strong id="px">–</strong>
+        <span id="chg" class="delta-pill"></span>
+      </div>
+      <div id="chart">
+        <svg id="svg" role="img" aria-label="최근 24시간 ANTS 시세"></svg>
+        <div id="tip" hidden></div>
+      </div>
+    </div>
+  </section>
 
-<section class="band zone">
-  <h2>숫자 읽는 법</h2>
-  <p>모두 추정치예요. 마감 전까지 다른 사람들의 사용액과 시세에 따라 달라지고, 매수나 매도 권유가 아니에요.</p>
-  <details><summary>한도 금액이 두 가지인 이유</summary><p>사이트의 한도는 모델 검증 배수가 곱해진 포인트 기준이에요. 이 페이지는 배수로 나눈 실제 결제액을 크게 보여주고, 포인트는 따로 적어요. <span id="capNote"></span></p></details>
-  <details><summary>계산 방법</summary><ul>
-    <li>구매자 몫은 주간 발행량의 5%에서 시작해요. 인정 사용액 V가 늘면 5% × V ÷ (V + 100만)이 더해져요.</li>
-    <li>그 몫을 포인트 × 풀 파워 비율로 나눠요. 포인트는 결제액 × 검증 배수예요.</li>
-    <li>GesundAI 한도를 넘긴 뒤 정산된 결제는 <span id="keepT">10%</span>만 포인트로 쳐요. 한도 전에 쌓인 포인트는 그대로예요.</li>
-    <li>한도 차기 전 사용액으로 한도가 차는 때를 정하고, 그때부터 마감까지는 찬 뒤 사용액을 써요. GesundAI 비중은 앞뒤가 같다고 봐요.</li>
-    <li>한 계정은 구매자 몫의 5%까지만 받아요.</li>
-    <li>지난주 속도는 인정된 사용액 기준이에요. 한도를 넘긴 결제는 10%만 들어가서 실제 결제보다 작을 수 있어요.</li>
-    <li>시간당 사용액은 사이트의 누적 결제액 차이로 구해요. 시간별 자료가 따로 없어서, 기록이 없던 때는 6시간이나 12시간, 24시간 평균으로 보여요. 집계 시각이 몇 분 어긋날 수 있어요.</li>
-    <li>내 사용액은 하루 전체 사용액에 이미 들어 있다고 봤어요. 큰돈을 새로 쓰면 결과가 조금 더 낮아져요.</li>
-  </ul></details>
-  <details><summary>사이트 화면 숫자와 다른 이유</summary><p>antseedpoints 화면은 AIP-7 한도를 빼고 계산해서 더 낮게 나와요. 이 페이지의 "사이트 방식"은 그 계산을 따라 한 값이고, 사이트에서 직접 읽은 값은 아니에요. 2026년 12월 26일 오전에 견줘 보니 $100당 1개쯤 차이였어요. 한도가 찬 뒤에는 실제 화면과 더 벌어질 수 있어요.</p></details>
-  <details><summary>데이터 출처</summary><p>수치는 <a href="https://antseedstats.com/developers">AntSeedStats</a>(CC BY 4.0)에서 1분마다 읽어요. 사이트가 45초 단위로 묶어 주고 체인 집계가 10분 넘게 늦을 때도 있어서, 위에 집계 시각을 따로 적었어요.</p></details>
-</section>
+  <!-- Hourly Spending -->
+  <section id="hourly" class="card reveal d2">
+    <div class="section-head">
+      <div>
+        <div class="section-title">
+          <span class="ic-box"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
+          <h2>시간당 사용액</h2>
+        </div>
+        <p>실제로 결제된 금액을 한 시간 평균으로 나눈 값이에요. 검증 배수는 안 곱했어요. <span id="hNote"></span></p>
+      </div>
+    </div>
+    <dl class="hr" id="hr"></dl>
+    <div id="hchart">
+      <svg id="hsvg" role="img" aria-label="GesundAI 시간당 사용액 막대 그래프"></svg>
+      <div id="htip" hidden></div>
+    </div>
+    <p class="mute" style="margin-top:8px">막대 너비가 구간 길이예요. 이 페이지를 열어 둔 동안 한 시간마다 이 브라우저에만 기록이 쌓이고, 그만큼 막대가 잘게 나뉘어요. 전체 값은 기록이 쌓인 구간부터 나와요.</p>
+    <details style="margin-top:10px">
+      <summary>구간별로 보기</summary>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>구간</th><th>GesundAI 시간당</th><th>전체 시간당</th></tr></thead>
+          <tbody id="hrows"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <!-- Stress Test Studio -->
+  <section id="stress" class="card reveal d2">
+    <div class="section-head">
+      <div>
+        <div class="section-title">
+          <span class="ic-box"><svg class="ic" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></span>
+          <h2>스트레스 테스트</h2>
+        </div>
+        <p>값을 바꾸면 아래 결과와 표가 바로 바뀌어요. 손대지 않은 칸은 최신 값을 따라가고, 찬 뒤 사용액은 차기 전과 같게 둬요.</p>
+      </div>
+    </div>
+
+    <div class="stress-grid">
+      <div>
+        <div class="ctl" id="ctl"></div>
+        <div class="btns">
+          <button id="reset" type="button">
+            <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            최신 값으로 되돌리기
+          </button>
+          <button id="useH" type="button" hidden></button>
+        </div>
+      </div>
+      <div class="out" id="out" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- Scenario & Heatmap -->
+  <section class="grid2 reveal d3">
+    <div class="card">
+      <div class="section-head">
+        <div>
+          <div class="section-title">
+            <span class="ic-box"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg></span>
+            <h2>사용 속도가 달라지면</h2>
+          </div>
+          <p>위에 넣은 차기 전, 찬 뒤 사용액에 같은 배수를 곱한 결과예요. 색칠한 줄이 지금 입력값이에요.</p>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>하루 전체 사용액</th><th>한도 차는 때</th><th>한도 전 $1</th><th>한도 후 $1</th></tr></thead>
+          <tbody id="scen"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <div>
+          <div class="section-title">
+            <span class="ic-box"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+            <h2>속도와 시세가 같이 바뀌면</h2>
+          </div>
+          <p>$1 쓴 돈이 ANTS 가치로 얼마가 되는지예요. 파란 칸은 $1 이상, 주황 칸은 $1 미만이고, 테두리가 지금 입력값이에요. AI를 쓴 가치는 뺐어요.</p>
+        </div>
+      </div>
+      <div class="seg" style="margin-bottom:14px">
+        <button type="button" id="hPre" aria-pressed="true">한도 전에 쓴 돈</button>
+        <button type="button" id="hPost" aria-pressed="false">한도 후에 쓴 돈</button>
+      </div>
+      <div class="tbl-wrap">
+        <table id="heat"></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Guide / FAQ -->
+  <section id="guide" class="card reveal d3">
+    <div class="section-head">
+      <div>
+        <div class="section-title">
+          <span class="ic-box"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.7-2.5 2-2.5 4M12 17h.01"/></svg></span>
+          <h2>숫자 읽는 법</h2>
+        </div>
+        <p>모두 추정치예요. 마감 전까지 다른 사람들의 사용액과 시세에 따라 달라지고, 매수나 매도 권유가 아니에요.</p>
+      </div>
+    </div>
+    <div class="faq">
+      <details><summary>한도 금액이 두 가지인 이유</summary><p>사이트의 한도는 모델 검증 배수가 곱해진 포인트 기준이에요. 이 페이지는 배수로 나눈 실제 결제액을 크게 보여주고, 포인트는 따로 적어요. <span id="capNote"></span></p></details>
+      <details><summary>계산 방법</summary><ul>
+        <li>구매자 몫은 주간 발행량의 5%에서 시작해요. 인정 사용액 V가 늘면 5% × V ÷ (V + 100만)이 더해져요.</li>
+        <li>그 몫을 포인트 × 풀 파워 비율로 나눠요. 포인트는 결제액 × 검증 배수예요.</li>
+        <li>GesundAI 한도를 넘긴 뒤 정산된 결제는 <span id="keepT">10%</span>만 포인트로 쳐요. 한도 전에 쌓인 포인트는 그대로예요.</li>
+        <li>한도 차기 전 사용액으로 한도가 차는 때를 정하고, 그때부터 마감까지는 찬 뒤 사용액을 써요. GesundAI 비중은 앞뒤가 같다고 봐요.</li>
+        <li>한 계정은 구매자 몫의 5%까지만 받아요.</li>
+        <li>지난주 속도는 인정된 사용액 기준이에요. 한도를 넘긴 결제는 10%만 들어가서 실제 결제보다 작을 수 있어요.</li>
+        <li>시간당 사용액은 사이트의 누적 결제액 차이로 구해요. 시간별 자료가 따로 없어서, 기록이 없던 때는 6시간이나 12시간, 24시간 평균으로 보여요. 집계 시각이 몇 분 어긋날 수 있어요.</li>
+        <li>내 사용액은 하루 전체 사용액에 이미 들어 있다고 봤어요. 큰돈을 새로 쓰면 결과가 조금 더 낮아져요.</li>
+      </ul></details>
+      <details><summary>사이트 화면 숫자와 다른 이유</summary><p>antseedpoints 화면은 AIP-7 한도를 빼고 계산해서 더 낮게 나와요. 이 페이지의 "사이트 방식"은 그 계산을 따라 한 값이고, 사이트에서 직접 읽은 값은 아니에요. 2026년 12월 26일 오전에 견줘 보니 $100당 1개쯤 차이였어요. 한도가 찬 뒤에는 실제 화면과 더 벌어질 수 있어요.</p></details>
+      <details><summary>데이터 출처</summary><p>수치는 <a href="https://antseedstats.com/developers" target="_blank" rel="noopener">AntSeedStats</a>(CC BY 4.0)에서 1분마다 읽어요. 사이트가 45초 단위로 묶어 주고 체인 집계가 10분 넘게 늦을 때도 있어서, 위에 집계 시각을 따로 적었어요.</p></details>
+    </div>
+  </section>
+
+  <footer class="foot">
+    ANTS 파밍 현황판 · 데이터 출처 AntSeedStats (CC BY 4.0)
+  </footer>
+</main>
 
 <script type="application/json" id="snap">{"ep":37,"start":1798106061,"end":1798710861,"E":5000000,"ts":1798234207,"V":44468.684278,"B":260600,"T":1000000,"acct":0.05,"Wb":5.442764933903079e+36,"Ws":5.442633935347945e+36,"Gp":29867.78904,"Gw":5.091806417803321e+36,"cap":76873.237834,"used":29902.519086,"capped":false,"m":1.06,"px":0.492327071220689,"pxTs":1798235174,"chg":0.24858709744606244,"series":[[1798148940,0.4922],[1798150740,0.496],[1798152540,0.4971],[1798154340,0.495],[1798156140,0.4934],[1798157940,0.4944],[1798159740,0.4956],[1798161540,0.5213],[1798163340,0.5206],[1798165140,0.5212],[1798166940,0.5214],[1798168740,0.5345],[1798170540,0.5355],[1798172340,0.529],[1798174140,0.5263],[1798175940,0.529],[1798177740,0.5302],[1798179540,0.5317],[1798181340,0.5449],[1798183140,0.5537],[1798184940,0.5794],[1798186740,0.5833],[1798188540,0.5762],[1798190340,0.5603],[1798192140,0.5553],[1798193940,0.5679],[1798195740,0.5712],[1798197540,0.5838],[1798199340,0.5814],[1798201140,0.5918],[1798202940,0.6343],[1798204140,0.664],[1798204740,0.638],[1798206540,0.6249],[1798208340,0.6122],[1798210140,0.6117],[1798211940,0.5707],[1798213740,0.5561],[1798215540,0.5139],[1798217340,0.5095],[1798219140,0.5085],[1798220940,0.498],[1798222140,0.4917],[1798222740,0.4986],[1798224540,0.5022],[1798226340,0.503],[1798228140,0.5014],[1798229940,0.4986],[1798231740,0.496],[1798233540,0.4928],[1798235160,0.4923]],"lastV":138649.431928,"at":1798235304}</script>
+
 <script>
 {
 const G='0x983e9de990b9ac8d36d373db5d0b49a4d7f7d826',API='https://antseedstats.com/api/v1/',TOP='sellers?sort=revenue_6h&limit=5',DAY=86400,$=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const nf=(n,d=0)=>Number(n).toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const usd=(n,d=0)=>(n<0?'-$':'$')+nf(Math.abs(n),d);
-const ant=n=>nf(n,n<10?2:0);
 const when=(ts,s)=>new Date(ts*1000).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23',...(s?{second:'2-digit'}:{})});
 const clock=(ts,s)=>new Date(ts*1000).toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hourCycle:'h23',...(s?{second:'2-digit'}:{})});
 const now=()=>Date.now()/1000;
 const num=v=>{const n=Number(v);if(v===null||v===undefined||v===''||!Number.isFinite(n))throw new Error('빈 값');return n};
 
+/* ---------- 테마 전환 ---------- */
+const TK='ants-theme-v1';
+const applyTheme=t=>{
+  if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t;}
+  else{delete document.documentElement.dataset.theme;}
+  const isDark=t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches);
+  $('themeIc').innerHTML=isDark
+    ?'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
+    :'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
+};
+let curTheme=null;
+try{curTheme=localStorage.getItem(TK)}catch{}
+applyTheme(curTheme);
+$('themeBtn').onclick=()=>{
+  const isDark=document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);
+  curTheme=isDark?'light':'dark';
+  try{localStorage.setItem(TK,curTheme)}catch{}
+  applyTheme(curTheme);
+};
+
 /* ---------- 데이터 ---------- */
-// 네 응답을 계산에 쓰는 한 덩어리로 정리
 function shape(rw,se,an,last){
   const r=rw.data,b=r.budgets,s=se.data,p=s.pool,c=p.usage_cap,g=r.sellers.find(x=>x.account.toLowerCase()===G);
   if(!g||r.degraded)throw new Error('집계 준비 중');
@@ -193,9 +1169,6 @@ async function readAll(){
 async function readKeep(){if(now()-poolsAt<3600)return;poolsAt=now();try{const j=await rest('staking/pools'),k=j.data.usage_cap_rules?.buyer_points_kept_above_cap_pct;if(Number.isFinite(k)){keep=k/100;draw()}}catch{}}
 
 /* ---------- 시간당 사용액 ---------- */
-// 사이트에 시간별 자료가 없어서, 누적 결제액(평생 합계)의 차이로 구함. 주가 바뀌거나 한도가 차도 끊기지 않음
-// 이 브라우저에만 저장하는 기록: {ts: gd의 시각, gd: GesundAI 누적 $, asof: ad의 시각, ad: 전체 누적 $, ep, gs: 한도 사용 포인트, capped, src}
-// 전체 합계는 GesundAI 값보다 10여 분 늦게 집계될 때가 있어서 시각을 따로 둠
 let X=null,xAt=0,xBad=false,recs=[];
 async function readX(){
   if(now()-xAt<290)return;xAt=now();
@@ -208,7 +1181,6 @@ function record(){
   const doc={ts:s.gts,asof:X.asof,ep:s.ep,gd:s.gd,ad:X.ad,gs:s.used,capped:s.capped};
   recs=[...recs,doc].slice(-300);try{localStorage.setItem(RK,JSON.stringify(recs))}catch{}}
 const RK='ants-readings-v1';try{const a=JSON.parse(localStorage.getItem(RK));if(Array.isArray(a))recs=a.filter(d=>Number.isFinite(d?.ts)&&Number.isFinite(d?.gd))}catch{}
-// 누적값 점들을 시간순으로 모아 구간으로 나눔. 기록이 없는 옛 구간은 사이트의 6·12·24·48시간 합계로 채움
 function segs(){
   const live=[];if(D?.gd!=null&&fresh)live.push({ts:D.gts,gd:D.gd,...(X&&now()-X.at<400?{ad:X.ad,at:X.asof}:{})});
   let P=[...recs.map(q=>({ts:q.ts,gd:q.gd,ad:q.ad,at:q.asof})),...live].sort((a,b)=>a.ts-b.ts);
@@ -222,27 +1194,26 @@ let HS=[],hx=null;
 function hours(){
   HS=segs();const ok=X?.R!=null;
   $('hNote').textContent=!ok?(xBad?'지금은 시간당 값을 못 읽었어요. 몇 분 안에 다시 시도해요.':'불러오는 중이에요.'):`${clock(X.t0)}까지 정산된 결제 기준이에요.`;
-  $('hr').innerHTML=ok?[['GesundAI 최근 6시간',X.r6/6],['GesundAI 그 전 6시간',X.p6/6],['GesundAI 최근 24시간',X.r24/24],['전체 최근 24시간',X.a24/24]].map(([a,v])=>`<div><dt>${a}</dt><dd>${usd(v)}<small>한 시간에</small></dd></div>`).join(''):'';
+  $('hr').innerHTML=ok?[['GesundAI 최근 6시간',X.r6/6],['GesundAI 그 전 6시간',X.p6/6],['GesundAI 최근 24시간',X.r24/24],['전체 최근 24시간',X.a24/24]].map(([a,v])=>`<div><dt>${a}</dt><dd>${usd(v)}<small>/ 시간</small></dd></div>`).join(''):'';
   $('hrows').innerHTML=[...HS].reverse().slice(0,30).map(q=>`<tr><td>${hm(q.a)}부터<small>${span(q.h)} 평균</small></td><td>${usd(q.g)}</td><td>${q.all==null?'–':usd(q.all)}</td></tr>`).join('');
   hbars();
   const b=$('useH');b.hidden=!ok||!D;if(ok)b.textContent='최근 6시간 속도 넣기'}
 function hbars(){
-  const e=$('hsvg'),w=e.clientWidth,h=190,q=HS;$('hchart').hidden=!q.length;if(!q.length||!w){e.innerHTML='';return}
-  const t0=q[0].a,t1=q.at(-1).b,mx=Math.max(...q.map(v=>v.g))||1,X0=t=>(t-t0)/(t1-t0)*w,Y=v=>h-24-v/mx*(h-50),tx='font-size="13" fill="var(--mute)"',top=q.reduce((a,v)=>v.g>a.g?v:a),last=q.at(-1);hx=x=>q.find(v=>X0(v.b)>=x)||last;
-  const lb=v=>{const x=(X0(v.a)+X0(v.b))/2;return`<text x="${x}" y="${Y(v.g)-6}" text-anchor="${x<34?'start':x>w-34?'end':'middle'}" font-size="13" font-weight="600" fill="var(--ink)">${usd(v.g)}</text>`};
-  e.innerHTML=q.map((v,i)=>{const x=X0(v.a)+1,W=Math.max(1,X0(v.b)-X0(v.a)-2),y=Y(v.g),H=h-24-y,R=Math.min(4,W/2,H);return`<path data-i="${i}" d="M${x} ${h-24}v${-(H-R)}q0 ${-R} ${R} ${-R}h${W-2*R}q${R} 0 ${R} ${R}v${H-R}z" fill="var(--series)"/>`}).join('')+`<line x1="0" x2="${w}" y1="${h-24}" y2="${h-24}" stroke="var(--line)"/>`+lb(top)+(top===last||X0(last.a)-X0(top.b)<-1||Math.abs((X0(last.a)+X0(last.b)-X0(top.a)-X0(top.b))/2)<56?'':lb(last))+`<text x="0" y="${h-6}" ${tx}>${when(t0)}</text><text x="${w}" y="${h-6}" text-anchor="end" ${tx}>${when(t1)}</text>`}
+  const e=$('hsvg'),w=e.clientWidth,h=195,q=HS;$('hchart').hidden=!q.length;if(!q.length||!w){e.innerHTML='';return}
+  const t0=q[0].a,t1=q.at(-1).b,mx=Math.max(...q.map(v=>v.g))||1,X0=t=>(t-t0)/(t1-t0)*w,Y=v=>h-26-v/mx*(h-54),tx='font-size="12" fill="var(--mute)"',top=q.reduce((a,v)=>v.g>a.g?v:a),last=q.at(-1);hx=x=>q.find(v=>X0(v.b)>=x)||last;
+  const lb=v=>{const x=(X0(v.a)+X0(v.b))/2;return`<text x="${x}" y="${Y(v.g)-7}" text-anchor="${x<36?'start':x>w-36?'end':'middle'}" font-size="12" font-weight="600" fill="var(--ink)">${usd(v.g)}</text>`};
+  e.innerHTML=`<line x1="0" x2="${w}" y1="${h-26}" y2="${h-26}" stroke="var(--line)"/>`+q.map((v,i)=>{const x=X0(v.a)+1.5,W=Math.max(2,X0(v.b)-X0(v.a)-3),y=Y(v.g),H=h-26-y,R=Math.min(6,W/2,H);return`<path data-i="${i}" d="M${x} ${h-26}v${-(H-R)}q0 ${-R} ${R} ${-R}h${W-2*R}q${R} 0 ${R} ${R}v${H-R}z" fill="${v===last?'var(--accent-solid)':'var(--series)'}" opacity="${v===last?'1':'0.82'}"/>`}).join('')+lb(top)+(top===last||X0(last.a)-X0(top.b)<-1||Math.abs((X0(last.a)+X0(last.b)-X0(top.a)-X0(top.b))/2)<58?'':lb(last))+`<text x="0" y="${h-7}" ${tx}>${when(t0)}</text><text x="${w}" y="${h-7}" text-anchor="end" ${tx}>${when(t1)}</text>`}
 $('hsvg').addEventListener('pointermove',e=>{if(!hx||!HS.length)return;const v=hx(e.offsetX),t=$('htip');t.hidden=false;t.textContent=`${hm(v.a)}부터 ${span(v.h)}, 시간당 ${usd(v.g)}`;t.style.left=Math.max(0,Math.min(e.offsetX-90,$('hsvg').clientWidth-t.offsetWidth))+'px'});
 $('hsvg').addEventListener('pointerleave',()=>{$('htip').hidden=true});
 
 /* ---------- 계산 ---------- */
 function base(s){
-  const wG=s.Gw/s.Gp,extra=s.capped?Math.max(0,(s.Wb-s.Ws)/wG):0; // 한도 뒤 구매자에게만 남은 포인트
+  const wG=s.Gw/s.Gp,extra=s.capped?Math.max(0,(s.Wb-s.Ws)/wG):0;
   const rec=s.Gp+extra,full=s.Gp+(keep>0?extra/keep:0),oth=Math.max(0,s.V-rec),Wo=Math.max(0,s.Wb-rec*wG);
   const el=Math.max((s.ts-s.start)/DAY,.01),left=Math.max((s.end-s.ts)/DAY,0),early=el<.25&&s.lastV;
   const day=early?s.lastV/7:(full+oth)/el;
   return{wG,rec,oth,Wo,wo:oth>0?Wo/oth:wG*.1,el,left,day,share:full+oth>0?full/(full+oth):.6,early}}
 const buyers=(s,V)=>s.E*.05+s.E*.05*V/(V+s.T);
-// day: 한도 차기 전 하루 전체 사용액, day2: 찬 뒤. 차기 전 속도가 한도 차는 때를 정하고, 그 뒤 마감까지는 day2를 씀
 function run(s,b,day,share,day2=day){
   const g=day*share,room=s.capped?0:Math.max(0,s.cap-s.used),tf=room<=0?0:g>0?room/g:Infinity,t1=Math.min(tf,b.left),t2=b.left-t1;
   const under=g*t1,over=day2*share*t2,othAdd=(day*t1+day2*t2)*(1-share);
@@ -259,7 +1230,6 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ov))}catch{}};
 $('ctl').innerHTML=F.map(([k,l,u,a,z,st])=>`<div class="f"><label for="n-${k}"><span>${l}</span><em id="t-${k}">${u}</em></label><div class="row"><input type="range" id="r-${k}" min="${a}" max="${z}" step="${st}" aria-label="${l} 슬라이더"><input type="number" inputmode="decimal" id="n-${k}" min="${a}" step="any"></div></div>`).join('');
 for(const [k,,,a] of F)for(const t of 'rn')$(t+'-'+k).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!Number.isFinite(v)||v<0)return;let x=Math.max(k==='pre'||k==='post'?0:a,v);if(k==='share')x=Math.min(99,x);ov[k]=x;save();draw(e.target.id)});
 $('reset').onclick=()=>{ov={pre:100,post:0};save();draw()};
-// GesundAI의 최근 6시간 결제액에 배수를 곱하고, 위 비중으로 나눠 하루 전체 사용액으로 환산
 const recent=share=>X?.r6>0&&D&&now()-X.t0<4*3600?X.r6*4*D.m/share:null;
 $('useH').onclick=()=>{if(!D)return;const v=recent('share' in ov?ov.share/100:base(D).share);if(v){ov.day=Math.round(v);save();draw()}};
 for(const [id,h] of [['hPre','pre'],['hPost','post']])$(id).onclick=()=>{heat=h;$('hPre').setAttribute('aria-pressed',h==='pre');$('hPost').setAttribute('aria-pressed',h==='post');draw()};
@@ -268,7 +1238,7 @@ for(const [id,h] of [['hPre','pre'],['hPost','post']])$(id).onclick=()=>{heat=h;
 function draw(from){
   const s=D;if(!s)return;const b=base(s),over=s.end<=now();
   const cur=run(s,b,b.day,b.share),st=site(s,b),leftPct=Math.max(0,100-s.used/s.cap*100);
-  $('ep').textContent=`· ${s.ep}주차`;$('left').textContent=nf(leftPct,1)+'%';
+  $('ep').textContent=`${s.ep}주차`;$('left').textContent=nf(leftPct,1)+'%';
   $('bar').style.width=Math.min(100,100-leftPct)+'%';$('usedT').textContent=nf(100-leftPct,1)+'% 사용';
   const wp=Math.min(100,(s.ts-s.start)/(s.end-s.start)*100);$('wk').hidden=false;$('wk').style.left=wp+'%';$('wkT').textContent=`노란 선: 한 주의 ${nf(wp)}% 지남`;
   $('meter').setAttribute('aria-label',`한도 ${nf(100-leftPct,1)}% 사용, 한 주의 ${nf(wp)}% 지남`);
@@ -276,20 +1246,43 @@ function draw(from){
   $('leftUsd').innerHTML=`약 ${usd(L/s.m)}<small>포인트로는 ${nf(L)} / ${nf(s.cap)}</small>`;
   $('fill').innerHTML=esc(over?'주차 마감':fillT(s,cur.fill))+`<small>${b.early?'지난주':'이번 주'} 평균 속도 기준</small>`;
   $('px0').innerHTML=usd(s.px,3)+`<small>${clock(s.pxTs)} 가격</small>`;$('end').innerHTML=esc(when(s.end))+`<small>${over?'마감됐어요':remain(s.end-now())}</small>`;
-  $('px').textContent=usd(s.px,4);$('chg').textContent=s.chg==null?'':`24시간 ${s.chg>=0?'+':''}${nf(s.chg,1)}%`;$('pxAt').textContent=`${when(s.pxTs)} 기준`;
+  $('px').textContent=usd(s.px,4);
+  const ce=$('chg');
+  if(s.chg==null){ce.textContent='';ce.className='delta-pill';}
+  else{ce.textContent=`24시간 ${s.chg>=0?'+':''}${nf(s.chg,1)}%`;ce.className=`delta-pill ${s.chg>=0?'up':'down'}`;}
+  $('pxAt').textContent=`${when(s.pxTs)} 기준`;
   $('capNote').textContent=`지금 배수는 ${s.m}이라, 전체 한도 ${nf(s.cap)}포인트는 결제액 약 ${usd(s.cap/s.m)}예요.`;$('keepT').textContent=nf(keep*100)+'%';
-  const rows=[['한도 전에 정산된 돈',cur.pre,'한도가 차도 깎이지 않아요'],['한도 후에 정산된 돈',cur.post,`${nf(keep*100)}%만 인정돼요`],['사이트 방식 (한도 미반영)',st,'antseedpoints 계산을 따라 한 값이에요']];
-  $('est').innerHTML=rows.map(r=>`<div><span>${r[0]}</span><b>${nf(r[1],2)}</b><small>${r[2]}</small><small>≈ ${usd(r[1]*s.px,2)}</small></div>`).join('');
-  // 입력
+  const rows=[['한도 전에 정산된 돈',cur.pre,'한도가 차도 깎이지 않아요',true],['한도 후에 정산된 돈',cur.post,`${nf(keep*100)}%만 인정돼요`,false],['사이트 방식 (한도 미반영)',st,'antseedpoints 계산을 따라 한 값이에요',false]];
+  $('est').innerHTML=rows.map(r=>`<div class="est-row${r[3]?' featured':''}"><span>${r[0]}</span><b>${nf(r[1],2)}</b><small>${r[2]}</small><small>≈ ${usd(r[1]*s.px,2)}</small></div>`).join('');
+
   const day='day' in ov?ov.day:b.day,day2='day2' in ov?ov.day2:day,share='share' in ov?ov.share/100:b.share,x=run(s,b,day,share,day2),full=x.fill===0,never=x.fill>=s.end;
   const live={day:Math.round(b.day),day2:Math.round(day),share:Math.round(b.share*1000)/10,price:+s.px.toFixed(4)},v={...live,...ov};
-  for(const [k,,u] of F){for(const t of 'rn'){const e=$(t+'-'+k);if(e.id!==from&&document.activeElement!==e||!from&&e.type==='range')e.value=v[k]}
-    $('t-'+k).textContent=k==='day'&&full?'이미 차서 안 쓰여요':k==='day2'&&never?'안 차서 안 쓰여요':k==='day2'&&!(k in ov)?'차기 전과 같게':k in live&&k in ov?'직접 입력':u}
-  // 결과
+  for(const [k,,u] of F){
+    for(const t of 'rn'){const e=$(t+'-'+k);if(e.id!==from&&document.activeElement!==e||!from&&e.type==='range')e.value=v[k]}
+    const tag=$('t-'+k);
+    const isMan=k in live&&k in ov;
+    tag.className=isMan?'manual':'';
+    tag.textContent=k==='day'&&full?'이미 차서 안 쓰여요':k==='day2'&&never?'안 차서 안 쓰여요':k==='day2'&&!(k in ov)?'차기 전과 같게':isMan?'직접 입력':u;
+  }
+
   const capUsd=s.cap/s.m,moved=Math.max(0,v.pre-capUsd),pre=v.pre-moved,post=v.post+moved,raw=pre*x.pre+post*x.post,got=Math.min(raw,x.cap),spent=v.pre+v.post,val=got*v.price;
   const notes=[];if(raw>x.cap)notes.push(`계정 상한 ${nf(x.cap)} ANTS에 걸려서 ${nf(raw-x.cap)} ANTS는 못 받아요.`);if(moved)notes.push(`한도 전체가 결제액 약 ${usd(capUsd)}라, 넘는 돈은 한도 후로 계산했어요.`);if(s.capped&&v.pre>0)notes.push('한도가 이미 찼어요. 지금 새로 쓰는 돈은 "한도 후" 칸에 넣어 주세요.');
-  $('out').innerHTML=`<div><p>내가 받을 ANTS</p><div class="n">${nf(got)}</div><p>≈ ${usd(val,val<100?2:0)}${spent>0?`, 쓴 돈의 ${nf(val/spent,2)}배`:''}</p></div><div><p>한도 전 $1에 <b>${nf(x.pre,2)}</b>, 한도 후 $1에 <b>${nf(x.post,2)}</b> ANTS</p><p>한도 차는 때: <b>${esc(fillT(s,x.fill))}</b></p>${full||never||Math.round(day)===Math.round(day2)?'':`<p>하루 전체 사용액: 차기 전 <b>${usd(day)}</b>, 찬 뒤 <b>${usd(day2)}</b></p>`}<p>ANTS만으로 본전인 가격: <b>${usd(1/x.pre,3)}</b></p><p>계정 상한에 닿는 돈: <b>${usd(x.cap/x.pre)}</b></p></div>${notes.map(n=>`<p style="grid-column:1/-1">${n}</p>`).join('')}`;
-  // 시나리오
+  $('out').innerHTML=`
+    <div>
+      <p class="out-kicker">내가 받을 ANTS</p>
+      <div class="n">${nf(got)}</div>
+      <p class="out-sub">≈ ${usd(val,val<100?2:0)}${spent>0?` · 쓴 돈의 ${nf(val/spent,2)}배`:''}</p>
+    </div>
+    <div class="out-stats">
+      <p><span>한도 전 $1당</span><b>${nf(x.pre,2)} ANTS</b></p>
+      <p><span>한도 후 $1당</span><b>${nf(x.post,2)} ANTS</b></p>
+      <p><span>한도 차는 때</span><b>${esc(fillT(s,x.fill))}</b></p>
+      ${full||never||Math.round(day)===Math.round(day2)?'':`<p><span>하루 전체 사용액</span><b>전 ${usd(day)} / 후 ${usd(day2)}</b></p>`}
+      <p><span>ANTS만으로 본전 가격</span><b>${usd(1/x.pre,3)}</b></p>
+      <p><span>계정 상한에 닿는 돈</span><b>${usd(x.cap/x.pre)}</b></p>
+    </div>
+    ${notes.map(n=>`<p class="out-note">${n}</p>`).join('')}`;
+
   const split=!full&&Math.round(day)!==Math.round(day2);
   const R=[['절반',.5],['입력값',1],['1.5배',1.5],['2배',2],['3배',3]].map(([l,k])=>[(full?day2:day)*k,`${split?`찬 뒤 ${usd(day2*k)}<br>`:''}${l}`,k===1,run(s,b,day*k,share,day2*k)]);
   $('scen').innerHTML=R.map(r=>`<tr class="${r[2]?'base':''}"><td>${usd(r[0])}<small>${r[1]}</small></td><td>${esc(fillT(s,r[3].fill))}</td><td>${nf(r[3].pre,2)}<small>${usd(r[3].pre*v.price,2)}</small></td><td>${nf(r[3].post,2)}<small>${usd(r[3].post*v.price,2)}</small></td></tr>`).join('');
@@ -300,10 +1293,13 @@ function draw(from){
 const remain=t=>t<=0?'':t>=DAY?`${Math.floor(t/DAY)}일 ${Math.floor(t%DAY/3600)}시간 남음`:`${Math.floor(t/3600)}시간 ${Math.floor(t%3600/60)}분 남음`;
 let pt=[];
 function spark(){
-  const q=D?.series||[],e=$('svg'),w=e.clientWidth,h=170;if(q.length<2||!w){e.innerHTML='';return}
+  const q=D?.series||[],e=$('svg'),w=e.clientWidth,h=185;if(q.length<2||!w){e.innerHTML='';return}
   const lo=Math.min(...q.map(p=>p[1])),hi=Math.max(...q.map(p=>p[1])),t0=q[0][0],t1=q.at(-1)[0],r=(hi-lo)||hi*.01,X=t=>4+(t-t0)/(t1-t0)*(w-8),Y=v=>26+(hi-v)/r*(h-72);
-  pt=q.map(p=>[X(p[0]),Y(p[1]),p]);const d=pt.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(''),H=pt.reduce((a,p)=>p[2][1]>a[2][1]?p:a),Lw=pt.reduce((a,p)=>p[2][1]<a[2][1]?p:a),an=x=>x<50?'start':x>w-50?'end':'middle',tx='font-size="13" fill="var(--mute)"';
-  e.innerHTML=`<line x1="0" x2="${w}" y1="${h-24}" y2="${h-24}" stroke="var(--line)"/><path d="${d}" fill="none" stroke="var(--series)" stroke-width="2" stroke-linejoin="round"/><circle cx="${pt.at(-1)[0]}" cy="${pt.at(-1)[1]}" r="4" fill="var(--series)" stroke="var(--bg)" stroke-width="2"/><text x="${H[0]}" y="${H[1]-8}" text-anchor="${an(H[0])}" ${tx}>최고 ${usd(H[2][1],3)}</text><text x="${Lw[0]}" y="${Lw[1]+17}" text-anchor="${an(Lw[0])}" ${tx}>최저 ${usd(Lw[2][1],3)}</text><text x="0" y="${h-6}" ${tx}>${when(t0)}</text><text x="${w}" y="${h-6}" text-anchor="end" ${tx}>${clock(t1)}</text><line id="cr" y1="14" y2="${h-24}" stroke="var(--mute)" visibility="hidden"/>`}
+  pt=q.map(p=>[X(p[0]),Y(p[1]),p]);
+  const d=pt.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+  const area=`${d}L${pt.at(-1)[0].toFixed(1)} ${h-26}L${pt[0][0].toFixed(1)} ${h-26}Z`;
+  const H=pt.reduce((a,p)=>p[2][1]>a[2][1]?p:a),Lw=pt.reduce((a,p)=>p[2][1]<a[2][1]?p:a),an=x=>x<54?'start':x>w-54?'end':'middle',tx='font-size="12" fill="var(--mute)"';
+  e.innerHTML=`<defs><linearGradient id="areaG" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="var(--series)" stop-opacity="0.22"/><stop offset="100%" stop-color="var(--series)" stop-opacity="0"/></linearGradient></defs><line x1="0" x2="${w}" y1="${h-26}" y2="${h-26}" stroke="var(--line)"/><path d="${area}" fill="url(#areaG)"/><path d="${d}" fill="none" stroke="var(--series)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${pt.at(-1)[0]}" cy="${pt.at(-1)[1]}" r="5" fill="var(--series)" stroke="var(--surface)" stroke-width="2.5"/><text x="${H[0]}" y="${H[1]-9}" text-anchor="${an(H[0])}" ${tx} font-weight="600">최고 ${usd(H[2][1],3)}</text><text x="${Lw[0]}" y="${Lw[1]+17}" text-anchor="${an(Lw[0])}" ${tx} font-weight="600">최저 ${usd(Lw[2][1],3)}</text><text x="0" y="${h-7}" ${tx}>${when(t0)}</text><text x="${w}" y="${h-7}" text-anchor="end" ${tx}>${clock(t1)}</text><line id="cr" y1="12" y2="${h-26}" stroke="var(--mute)" stroke-dasharray="3 3" visibility="hidden"/>`}
 $('svg').addEventListener('pointermove',e=>{if(!pt.length)return;const x=e.offsetX,p=pt.reduce((a,b)=>Math.abs(b[0]-x)<Math.abs(a[0]-x)?b:a),c=$('cr'),t=$('tip');c.setAttribute('x1',p[0]);c.setAttribute('x2',p[0]);c.setAttribute('visibility','visible');t.hidden=false;t.textContent=`${clock(p[2][0])} ${usd(p[2][1],4)}`;t.style.left=Math.max(0,Math.min(p[0]-55,$('svg').clientWidth-125))+'px'});
 $('svg').addEventListener('pointerleave',()=>{$('tip').hidden=true;$('cr')?.setAttribute('visibility','hidden')});
 const spRO=new ResizeObserver(()=>{spark();hbars()});spRO.observe($('svg'));
@@ -326,15 +1322,14 @@ function status(){
 }
 const ago=a=>a<10?'방금':a<60?`${Math.floor(a)}초 전`:a<3600?`${Math.floor(a/60)}분 전`:a<DAY?`${Math.floor(a/3600)}시간 전`:`${Math.floor(a/DAY)}일 전`;
 async function tick(){
-  if(busy)return;busy=true;$('refresh').disabled=true;
+  if(busy)return;busy=true;$('refresh').disabled=true;$('refresh').classList.add('loading');
   try{
     const d=await readAll();
     D=d;fresh=true;fail='';keepLast(d);draw();readKeep();readX();
   }catch(e){fail=e.http===429?'요청이 너무 잦아요':e.http?'사이트 오류 '+e.http:e.name==='AbortError'?'응답이 없어요':e instanceof TypeError?'연결 안 됨':String(e.message||'알 수 없는 오류').slice(0,60)}
-  finally{busy=false;$('refresh').disabled=false;status()}
+  finally{busy=false;$('refresh').disabled=false;$('refresh').classList.remove('loading');status()}
 }
 const LK='ants-last-v1',keepLast=d=>{try{localStorage.setItem(LK,JSON.stringify(d))}catch{}};
-// 저장된 값: 이 기기에서 마지막으로 읽은 값과 만들 때 넣은 값 중 새것
 {let a=null,b=null;try{a=JSON.parse($('snap').textContent)}catch{}try{b=JSON.parse(localStorage.getItem(LK))}catch{}
  D=[a,b].filter(x=>x&&x.at&&x.series&&x.Gp).sort((x,y)=>y.at-x.at)[0]||null;if(D)try{draw()}catch{D=null}}
 $('refresh').onclick=()=>{if(xBad)xAt=0;tick()};
