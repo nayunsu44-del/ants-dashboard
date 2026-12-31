@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>ANTS 파밍 현황판</title>
-<meta name="description" content="GesundAI 풀의 남은 AIP-7 한도, ANTS 시세, $1당 예상 ANTS를 보여주는 한국어 현황판이에요. 하루 사용액, 비중, 시세, 내 사용액을 바꿔 보는 스트레스 테스트 계산기와 시나리오 표가 있어요.">
+<meta name="description" content="GesundAI와 다른 풀들의 남은 AIP-7 한도, ANTS 시세, $1당 예상 ANTS를 보여주는 한국어 현황판이에요. 하루 사용액, 비중, 시세, 내 사용액을 바꿔 보는 스트레스 테스트 계산기와 시나리오 표가 있어요.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -782,6 +782,13 @@ tr.base td:last-child { border-top-right-radius: 8px; border-bottom-right-radius
   font-weight: 700;
 }
 
+/* ---------- Pool caps ---------- */
+.pb { display: block; height: 5px; border-radius: 999px; background: var(--line); margin: 6px 0 3px; max-width: 180px; }
+.pb i { display: block; height: 100%; border-radius: 999px; background: var(--series); }
+#pools td:first-child { width: 40%; }
+#pMore { margin-top: 12px; }
+#pMore[hidden] { display: none; }
+
 /* ---------- Accordion ---------- */
 .faq { display: grid; }
 details {
@@ -889,6 +896,7 @@ section a { color: var(--accent); text-underline-offset: 2px; }
 
     <nav class="navlinks" aria-label="섹션 이동">
       <a href="#overview">개요</a>
+      <a href="#pools">풀별 한도</a>
       <a href="#analytics">예상·시세</a>
       <a href="#hourly">시간당</a>
       <a href="#stress">스트레스 테스트</a>
@@ -952,6 +960,27 @@ section a { color: var(--accent); text-underline-offset: 2px; }
         <dd id="end">–</dd>
       </div>
     </dl>
+  </section>
+
+  <!-- Pool caps -->
+  <section id="pools" class="card reveal d1">
+    <div class="section-head">
+      <div>
+        <div class="section-title">
+          <span class="ic-box"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 16l9 5 9-5"/></svg></span>
+          <h2>풀별 한도</h2>
+        </div>
+        <p>스테이킹이 많은 풀일수록 한도가 커요. 금액은 사이트와 같은 포인트 기준이고, 한도는 매주 다시 비워져요. <span id="pNote"></span></p>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>풀</th><th>스테이킹</th><th>한도</th><th>남은 한도</th></tr></thead>
+        <tbody id="prows"></tbody>
+      </table>
+    </div>
+    <button type="button" id="pMore" hidden></button>
+    <p class="mute" id="pTiny" style="margin-top:12px"></p>
   </section>
 
   <!-- Estimates & Price Chart -->
@@ -1104,12 +1133,13 @@ section a { color: var(--accent); text-underline-offset: 2px; }
         <li>GesundAI 한도를 넘긴 뒤 정산된 결제는 <span id="keepT">10%</span>만 포인트로 쳐요. 한도 전에 쌓인 포인트는 그대로예요.</li>
         <li>한도 차기 전 사용액으로 한도가 차는 때를 정하고, 그때부터 마감까지는 찬 뒤 사용액을 써요. GesundAI 비중은 앞뒤가 같다고 봐요.</li>
         <li>한 계정은 구매자 몫의 5%까지만 받아요.</li>
+        <li>풀별 한도는 스테이킹에 $0.045와 검증 배수를 곱한 값이에요. 오래 묶인 스테이킹일수록 더 많이 쳐서, 스테이킹 수가 비슷해도 한도가 달라요.</li>
         <li>지난주 속도는 인정된 사용액 기준이에요. 한도를 넘긴 결제는 10%만 들어가서 실제 결제보다 작을 수 있어요.</li>
         <li>시간당 사용액은 사이트의 누적 결제액 차이로 구해요. 시간별 자료가 따로 없어서, 기록이 없던 때는 6시간이나 12시간, 24시간 평균으로 보여요. 집계 시각이 몇 분 어긋날 수 있어요.</li>
         <li>내 사용액은 하루 전체 사용액에 이미 들어 있다고 봤어요. 큰돈을 새로 쓰면 결과가 조금 더 낮아져요.</li>
       </ul></details>
       <details><summary>사이트 화면 숫자와 다른 이유</summary><p>antseedpoints 화면은 AIP-7 한도를 빼고 계산해서 더 낮게 나와요. 이 페이지의 "사이트 방식"은 그 계산을 따라 한 값이고, 사이트에서 직접 읽은 값은 아니에요. 2026년 12월 26일 오전에 견줘 보니 $100당 1개쯤 차이였어요. 한도가 찬 뒤에는 실제 화면과 더 벌어질 수 있어요.</p></details>
-      <details><summary>데이터 출처</summary><p>수치는 <a href="https://antseedstats.com/developers" target="_blank" rel="noopener">AntSeedStats</a>(CC BY 4.0)에서 1분마다 읽어요. 사이트가 45초 단위로 묶어 주고 체인 집계가 10분 넘게 늦을 때도 있어서, 위에 집계 시각을 따로 적었어요.</p></details>
+      <details><summary>데이터 출처</summary><p>수치는 <a href="https://antseedstats.com/developers" target="_blank" rel="noopener">AntSeedStats</a>(CC BY 4.0)에서 1분마다 읽고, 시간당 사용액과 풀별 한도는 5분마다 읽어요. 사이트가 45초 단위로 묶어 주고 체인 집계가 10분 넘게 늦을 때도 있어서, 위에 집계 시각을 따로 적었어요.</p></details>
     </div>
   </section>
 
@@ -1118,6 +1148,7 @@ section a { color: var(--accent); text-underline-offset: 2px; }
   </footer>
 </main>
 
+<script type="application/json" id="psnap">{"ep":37,"ts":1798678809,"tiny":55,"rows":[{"a":"0x983e9de990b9ac8d36d373db5d0b49a4d7f7d826","n":"GesundAI","s":1897410,"c":76807.9,"u":76807.9,"f":1},{"a":"0xfc36cdd13d21335bc8e10eed79583754d2e48842","n":"Inspectant","s":419019,"c":18352.64,"u":18352.64,"f":1},{"a":"0xd19ffae0e85b5230422019926b2f37ec0f1f41f3","n":"Super Seeder","s":255990,"c":14005.4,"u":3019.56,"f":0},{"a":"0x1d90f467689d499dc435e5744b4613c3203eb0aa","n":"Open Forge","s":436134,"c":13711.73,"u":3419.92,"f":0},{"a":"0x412282c48584073c5aee6a79945f105a7777e194","n":"💬 Banter","s":314394,"c":10337.36,"u":4723.33,"f":0},{"a":"0xb269dc2c211dfcd926222b4b2b82a731d22fb1a6","n":"Edith AI","s":266319,"c":6932.52,"u":6932.52,"f":1},{"a":"0x4b77ad2fc262feed164c6fe9198c6d1896ef77b7","n":"▲ Apex Ant","s":139423,"c":5615.19,"u":2037.36,"f":0},{"a":"0x1f228613116e2d08014dfdcc198377c8dedf18c9","n":"Venice.ai Proxy","s":170898,"c":5409.97,"u":1583.14,"f":0},{"a":"0x88c849029c02310ce360625a9d8e333a50f515d6","n":"Phala","s":168949,"c":5261.21,"u":343.19,"f":0},{"a":"0x0c90fa28fa0cd002a6eb42167a929e7f3987f70e","n":"Sauva","s":160635,"c":4842.08,"u":1340.96,"f":0},{"a":"0x6c8044f5e6fb2ad70dd31fd7a20fae05a73fa139","n":"🐜🍃 attacompute.ai","s":47497,"c":2498.78,"u":252.96,"f":0},{"a":"0x7e9905496f803214bbe714c154397643890ddc4f","n":"RedPill","s":39356,"c":1980.72,"u":173.4,"f":0},{"a":"0x42d190d6dcc967e2847adb43eb6c3f2b9f3b822f","n":"Unified Rack · DeepSeek 240 tok/s","s":76094,"c":1925.91,"u":504.89,"f":0},{"a":"0x08016790e5887e572a7cb46e7e6c24fd5ad7f669","n":"Malibu (malibu.tech)","s":73770,"c":1851.05,"u":1373.97,"f":0},{"a":"0x3040c5a1e12f416a1ed2d6ce62e1d34241da7139","n":"Relay Works","s":37784,"c":1846.75,"u":104.75,"f":0},{"a":"0x9e402b4d2b20f723ea8b7ae32bd46fec6d2a8ec3","n":"engy","s":75082,"c":1594.5,"u":27.89,"f":0},{"a":"0xb4f450b13289244c1fa82199a64c9609a053e012","n":"Pearl","s":75082,"c":1524.8,"u":79.01,"f":0},{"a":"0x6d8b192e9eebaeb3f226757ad6e5daeb0778341f","n":"Flik Connect (Venice AI)","s":23471,"c":1272.68,"u":109.47,"f":0},{"a":"0x4c63288576d1befdbdd5f4734b4c9d4c3d8791be","n":"Sage by Levanto Labs","s":70001,"c":1239.93,"u":0,"f":0},{"a":"0x65f21ca284de7be09696e5758e13ae558b9c988c","n":"Decision Models","s":70000,"c":1239.89,"u":0.0,"f":0},{"a":"0x706fca9c0d0684c30f86209aae0c3565ce1aa69f","n":"Sippar Onchain Data","s":25568,"c":1169.54,"u":2.18,"f":0},{"a":"0x83986bd4ca9103a9a5a643f770ad4ea3ad192c06","n":"zro","s":24590,"c":1041.66,"u":93.83,"f":0},{"a":"0xcac84d951c52407e4105a54e54177f77bb7c71b4","n":"HallPass","s":13996,"c":765.42,"u":765.42,"f":1},{"a":"0xc50de6922b00677c93007c01924586de887ced7b","n":"NovaRoute AI","s":12807,"c":694.07,"u":0,"f":0},{"a":"0x71e2ff34f8ef7528666f2461462e180f63a5fc07","n":"Prime Seed","s":36781,"c":455.54,"u":35.2,"f":0},{"a":"0x32ebdf297b069f3361c89369f5b691c007f9f5a9","n":"Leafcutter","s":6067,"c":330.13,"u":73.22,"f":0},{"a":"0x0ee134b462785a6407860278ced89d193e1d6c41","n":"klinn","s":5093,"c":297.84,"u":297.84,"f":1},{"a":"0x472f6914375a83fc827499612f5673e3780469fd","n":"Best","s":5687,"c":296.87,"u":296.87,"f":1},{"a":"0x1fae5f7ba152e890f1064519504f98ad7baa8318","n":"Sapiens","s":5231,"c":287.15,"u":173.53,"f":0},{"a":"0x666e688780b9fdee5d2fe8ccafa666bb084c4666","n":"bartly.eth64.de","s":5083,"c":279.07,"u":47.91,"f":0},{"a":"0xe4c4129c86752a2a8d092ddb0eb1c27cc4933c7b","n":"Vikey Seller","s":6308,"c":272.62,"u":0,"f":0},{"a":"0x1429e2f4c7f6903bc5b3a2a3ef4af7ea8624fcde","n":"Meridian Inference","s":5150,"c":250.27,"u":147.43,"f":0},{"a":"0x87df037586c8a13e394c713fb1e6ca5ee6b748e3","n":"uomi.ai","s":5083,"c":247.03,"u":152.39,"f":0},{"a":"0xc46e0bb29db2c74b2ca63cd7d2b61374dadd8ce6","n":"dealer","s":5124,"c":230.57,"u":230.57,"f":1},{"a":"0x0b0b9574d5b038f6fd906325e699020423adf446","n":"ZLKPro-Api","s":2862,"c":98.87,"u":98.87,"f":1},{"a":"0xb7c19563a1350e9b3d08785fda8c57e7a3d2318d","n":"liquid-arb","s":1667,"c":76.5,"u":2.19,"f":0},{"a":"0xe44566555a6bcd118832097445e49277db4ba675","n":"General Inference","s":503,"c":27.29,"u":27.29,"f":1},{"a":"0x407b7854c6b46d72ef59c157c778f85047856be7","n":"Inferenced","s":426,"c":20.11,"u":20.11,"f":1},{"a":"0x4ae1f7ab76ab94011ac54a3adf010461a51f117b","n":"Hana Gateway ✅","s":429,"c":19.68,"u":19.68,"f":1},{"a":"0x479d31488b334c6478e6deffa6b7611d635a6df9","n":"Fengcun AI","s":284,"c":15.34,"u":15.34,"f":1},{"a":"0xc228219f75ee855e33c874616505406648c78d88","n":"Auralis AI | Medical","s":312,"c":12.69,"u":0,"f":0},{"a":"0xaabcfa481dcdb203b202a5887edb71eea8877ad7","n":"SmartCodedBot Provider","s":168,"c":7.71,"u":0.04,"f":0},{"a":"0x05c086db2963359570174f40797758def4846698","n":"LAYSO AI","s":157,"c":7.62,"u":2.3,"f":0},{"a":"0x5c9c556c2359302df5ea3dfc3b391894cbc7f844","n":"antseed-frost-raven-f844","s":100,"c":4.95,"u":4.95,"f":1},{"a":"0x0340ebb444422b880383423177fb9681ed3a90f0","n":"STEYG","s":109,"c":4.37,"u":4.37,"f":1},{"a":"0x73e84bea43721a4d7793b8537984e476f08ab9ba","n":"TensorFactory","s":50,"c":2.29,"u":2.29,"f":1},{"a":"0x28490780967694263c629778f0df75556012c4cf","n":"BigFly 🔴 🐽 🔴✅","s":42,"c":2.05,"u":2.05,"f":1}]}</script>
 <script type="application/json" id="snap">{"ep":37,"start":1798106061,"end":1798710861,"E":5000000,"ts":1798234207,"V":44468.684278,"B":260600,"T":1000000,"acct":0.05,"Wb":5.442764933903079e+36,"Ws":5.442633935347945e+36,"Gp":29867.78904,"Gw":5.091806417803321e+36,"cap":76873.237834,"used":29902.519086,"capped":false,"m":1.06,"px":0.492327071220689,"pxTs":1798235174,"chg":0.24858709744606244,"series":[[1798148940,0.4922],[1798150740,0.496],[1798152540,0.4971],[1798154340,0.495],[1798156140,0.4934],[1798157940,0.4944],[1798159740,0.4956],[1798161540,0.5213],[1798163340,0.5206],[1798165140,0.5212],[1798166940,0.5214],[1798168740,0.5345],[1798170540,0.5355],[1798172340,0.529],[1798174140,0.5263],[1798175940,0.529],[1798177740,0.5302],[1798179540,0.5317],[1798181340,0.5449],[1798183140,0.5537],[1798184940,0.5794],[1798186740,0.5833],[1798188540,0.5762],[1798190340,0.5603],[1798192140,0.5553],[1798193940,0.5679],[1798195740,0.5712],[1798197540,0.5838],[1798199340,0.5814],[1798201140,0.5918],[1798202940,0.6343],[1798204140,0.664],[1798204740,0.638],[1798206540,0.6249],[1798208340,0.6122],[1798210140,0.6117],[1798211940,0.5707],[1798213740,0.5561],[1798215540,0.5139],[1798217340,0.5095],[1798219140,0.5085],[1798220940,0.498],[1798222140,0.4917],[1798222740,0.4986],[1798224540,0.5022],[1798226340,0.503],[1798228140,0.5014],[1798229940,0.4986],[1798231740,0.496],[1798233540,0.4928],[1798235160,0.4923]],"lastV":138649.431928,"at":1798235304}</script>
 
 <script>
@@ -1159,14 +1190,13 @@ function shape(rw,se,an,last){
   const pts=(an.data.price_series?.points||[]),hiI=pts.reduce((a,q,i)=>q.usd>pts[a].usd?i:a,0),loI=pts.reduce((a,q,i)=>q.usd<pts[a].usd?i:a,0);
   return{ep:num(r.epoch.number),start:num(r.epoch.starts_ts),end:num(r.epoch.ends_ts),E:num(r.epoch.emission_ants),ts:num(rw.meta.as_of_ts),V:num(b.usage_input_micro)/1e6,B:num(b.buyer_usage_ants),T:num(b.usage_target_micro)/1e6,acct:num(b.cap_bps)/1e4,Wb:num(r.buyer_weighted_points),Ws:num(r.seller_weighted_points),Gp:num(g.points_micro)/1e6,Gw:num(g.weighted_points),cap:num(c.cap_usdc),used:num(c.used_usdc),capped:!!c.capped,m:num(s.model_checks?.points_multiplier??1),px:num(an.data.price.usd),pxTs:num(an.data.price.as_of_ts),chg:an.data.price.change_24h_pct,series:pts.filter((_,i)=>i%6===0||i===pts.length-1||i===hiI||i===loI).map(q=>[q.ts,+(+q.usd).toFixed(4)]),lastV:last,gd:s.revenue_micro==null?null:num(s.revenue_micro)/1e6,gts:Math.max(num(rw.meta.as_of_ts),+s.last_settle_ts||0),at:now()};
 }
-let lastEp=null,lastV=null,keep=.1,poolsAt=0;
+let lastEp=null,lastV=null,keep=.1;
 async function rest(path){const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);try{const r=await fetch(API+path,{signal:c.signal,cache:'no-store'});if(!r.ok)throw Object.assign(new Error('HTTP '+r.status),{http:r.status});return await r.json()}finally{clearTimeout(t)}}
 async function readAll(){
   const [rw,se,an]=await Promise.all([rest('rewards/current'),rest('sellers/'+G),rest('ants')]);
   const n=rw.data.epoch.number-1;
   if(lastEp!==n){lastV=null;try{const e=await rest('epochs/'+n);lastV=num(e.data.buyer_points_micro)/1e6;lastEp=n}catch{}}
   return shape(rw,se,an,lastV)}
-async function readKeep(){if(now()-poolsAt<3600)return;poolsAt=now();try{const j=await rest('staking/pools'),k=j.data.usage_cap_rules?.buyer_points_kept_above_cap_pct;if(Number.isFinite(k)){keep=k/100;draw()}}catch{}}
 
 /* ---------- 시간당 사용액 ---------- */
 let X=null,xAt=0,xBad=false,recs=[];
@@ -1205,6 +1235,32 @@ function hbars(){
   e.innerHTML=`<line x1="0" x2="${w}" y1="${h-26}" y2="${h-26}" stroke="var(--line)"/>`+q.map((v,i)=>{const x=X0(v.a)+1.5,W=Math.max(2,X0(v.b)-X0(v.a)-3),y=Y(v.g),H=h-26-y,R=Math.min(6,W/2,H);return`<path data-i="${i}" d="M${x} ${h-26}v${-(H-R)}q0 ${-R} ${R} ${-R}h${W-2*R}q${R} 0 ${R} ${R}v${H-R}z" fill="${v===last?'var(--accent-solid)':'var(--series)'}" opacity="${v===last?'1':'0.82'}"/>`}).join('')+lb(top)+(top===last||X0(last.a)-X0(top.b)<-1||Math.abs((X0(last.a)+X0(last.b)-X0(top.a)-X0(top.b))/2)<58?'':lb(last))+`<text x="0" y="${h-7}" ${tx}>${when(t0)}</text><text x="${w}" y="${h-7}" text-anchor="end" ${tx}>${when(t1)}</text>`}
 $('hsvg').addEventListener('pointermove',e=>{if(!hx||!HS.length)return;const v=hx(e.offsetX),t=$('htip');t.hidden=false;t.textContent=`${hm(v.a)}부터 ${span(v.h)}, 시간당 ${usd(v.g)}`;t.style.left=Math.max(0,Math.min(e.offsetX-90,$('hsvg').clientWidth-t.offsetWidth))+'px'});
 $('hsvg').addEventListener('pointerleave',()=>{$('htip').hidden=true});
+
+/* ---------- 풀별 한도 ---------- */
+// 모든 풀을 한 번에 읽음(약 230KB). 5분마다 새로 읽음
+const PK='ants-pools-v1',TOPN=10;let PL=null,pAt=0,pBad=false,pLive=false,pAll=false;
+const pRow=(a,n,s,c)=>({a:String(a).toLowerCase(),n:String(n||'').trim(),s:num(s),c:num(c.cap_usdc),u:num(c.used_usdc),f:c.capped?1:0});
+async function allPools(){
+  const j=await rest('staking/pools'),d=j.data,k=d.usage_cap_rules?.buyer_points_kept_above_cap_pct;if(Number.isFinite(k))keep=k/100;
+  const R=d.rows.filter(r=>r.seller&&r.usage_cap?.cap_usdc!=null).map(r=>pRow(r.seller,r.name,r.stake_ants,r.usage_cap)),rows=R.filter(r=>r.c>=1);if(!rows.length)throw new Error('빈 값');
+  return{ep:num(d.epoch),ts:num(j.meta.as_of_ts),tiny:d.rows.length-rows.length,rows}}
+async function readPools(){
+  if(now()-pAt<(PL&&D&&PL.ep!==D.ep?55:290))return;pAt=now();
+  try{PL=await allPools();pLive=true;pBad=false;try{localStorage.setItem(PK,JSON.stringify(PL))}catch{}}
+  catch{pBad=true;pAt=now()-240}
+  draw()}
+function pools(){
+  if(!PL)return;const s=D,old=s&&PL.ep<s.ep;
+  // GesundAI 줄은 맨 위 숫자와 같은 값을 씀
+  const R=PL.rows.map(r=>r.a===G&&s&&s.ep===PL.ep&&fresh?{...r,c:s.cap,u:s.used,f:s.capped?1:0}:r).map(r=>({...r,l:r.f?0:Math.max(0,r.c-r.u)})).sort((a,b)=>b.c-a.c);
+  const best=R.filter(r=>r.l>0).sort((a,b)=>b.l-a.l)[0],nm=r=>esc(r.n||r.a.slice(0,6)+'…'+r.a.slice(-4));
+  $('pNote').innerHTML=`${pLive&&!old?'':old?'지난 주차 값이에요. ':'저장된 값이에요. '}${when(PL.ts)}까지 집계됐어요.${pBad?' 최신 값은 못 읽어서 다시 시도하고 있어요.':''}${best&&!old?` 가장 많이 남은 곳은 <b>${nm(best)}</b>, ${usd(best.l)}이에요.`:''}`;
+  $('prows').innerHTML=(pAll?R:R.slice(0,TOPN)).map(r=>{const p=r.c?Math.min(100,r.u/r.c*100):0,full=r.l<=0;return`<tr class="${r.a===G?'base':''}"><td>${nm(r)}<span class="pb"><i style="width:${full?100:p}%"></i></span><small>${full?'100%':p>0&&p<1?'1% 미만':Math.floor(p)+'%'} 사용</small></td><td>${nf(r.s)}</td><td>${usd(r.c)}</td><td>${full?'<b>꽉 참</b>':usd(r.l)}</td></tr>`}).join('');
+  const b=$('pMore');b.hidden=R.length<=TOPN;b.textContent=pAll?'접기':`나머지 풀 ${R.length-TOPN}개도 보기`;b.setAttribute('aria-expanded',pAll);
+  $('pTiny').textContent=PL.tiny?`한도가 $1도 안 되는 풀 ${PL.tiny}개는 뺐어요.`:''}
+$('pMore').onclick=()=>{pAll=!pAll;pools()};
+{let a=null,b=null;try{a=JSON.parse($('psnap').textContent)}catch{}try{b=JSON.parse(localStorage.getItem(PK))}catch{}
+ PL=[a,b].filter(x=>x&&x.ts&&Array.isArray(x.rows)&&x.rows.length&&x.rows.every(r=>typeof r?.a==='string'&&[r.s,r.c,r.u].every(Number.isFinite))).sort((x,y)=>y.ts-x.ts)[0]||null}
 
 /* ---------- 계산 ---------- */
 function base(s){
@@ -1288,7 +1344,7 @@ function draw(from){
   $('scen').innerHTML=R.map(r=>`<tr class="${r[2]?'base':''}"><td>${usd(r[0])}<small>${r[1]}</small></td><td>${esc(fillT(s,r[3].fill))}</td><td>${nf(r[3].pre,2)}<small>${usd(r[3].pre*v.price,2)}</small></td><td>${nf(r[3].post,2)}<small>${usd(r[3].post*v.price,2)}</small></td></tr>`).join('');
   const P=[v.price*.5,v.price*.75,v.price,v.price*1.5,v.price*2],hd=['-50%','-25%','price' in ov?'입력값':'지금','+50%','+100%'];
   $('heat').innerHTML=`<thead><tr><th>하루 전체 사용액</th>${P.map((p,i)=>`<th>${usd(p,p<1?3:2)}<br>${hd[i]}</th>`).join('')}</tr></thead><tbody>`+R.map(r=>`<tr><td>${usd(r[0])}<small>${r[1]}</small></td>${P.map((p,i)=>{const z=r[3][heat]*p;return`<td class="${z>=2?'g2':z>=1?'g1':z>=.5?'r1':'r2'}${r[2]&&i===2?' now':''}">${usd(z,2)}</td>`}).join('')}</tr>`).join('')+'</tbody>';
-  spark();hours();status();
+  spark();hours();pools();status();
 }
 const remain=t=>t<=0?'':t>=DAY?`${Math.floor(t/DAY)}일 ${Math.floor(t%DAY/3600)}시간 남음`:`${Math.floor(t/3600)}시간 ${Math.floor(t%3600/60)}분 남음`;
 let pt=[];
@@ -1325,14 +1381,14 @@ async function tick(){
   if(busy)return;busy=true;$('refresh').disabled=true;$('refresh').classList.add('loading');
   try{
     const d=await readAll();
-    D=d;fresh=true;fail='';keepLast(d);draw();readKeep();readX();
+    D=d;fresh=true;fail='';keepLast(d);draw();readX();readPools();
   }catch(e){fail=e.http===429?'요청이 너무 잦아요':e.http?'사이트 오류 '+e.http:e.name==='AbortError'?'응답이 없어요':e instanceof TypeError?'연결 안 됨':String(e.message||'알 수 없는 오류').slice(0,60)}
   finally{busy=false;$('refresh').disabled=false;$('refresh').classList.remove('loading');status()}
 }
 const LK='ants-last-v1',keepLast=d=>{try{localStorage.setItem(LK,JSON.stringify(d))}catch{}};
 {let a=null,b=null;try{a=JSON.parse($('snap').textContent)}catch{}try{b=JSON.parse(localStorage.getItem(LK))}catch{}
  D=[a,b].filter(x=>x&&x.at&&x.series&&x.Gp).sort((x,y)=>y.at-x.at)[0]||null;if(D)try{draw()}catch{D=null}}
-$('refresh').onclick=()=>{if(xBad)xAt=0;tick()};
+$('refresh').onclick=()=>{if(xBad)xAt=0;if(pBad)pAt=0;tick()};
 setInterval(()=>{if(!document.hidden)tick()},60000);setInterval(()=>{if(D)status()},5000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!D||now()-D.at>45))tick()});
 tick();
