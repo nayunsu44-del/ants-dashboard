@@ -1183,6 +1183,7 @@ section a { color: var(--accent); text-underline-offset: 2px; }
         <li>구매자 몫은 주간 발행량의 5%에서 시작해요. 인정 사용액 V가 늘면 5% × V ÷ (V + 100만)이 더해져요.</li>
         <li>그 몫을 포인트 × 풀 파워 비율로 나눠요. 포인트는 결제액 × 검증 배수예요.</li>
         <li>GesundAI 한도를 넘긴 뒤 정산된 결제는 <span id="keepT">10%</span>만 포인트로 쳐요. 한도 전에 쌓인 포인트는 그대로예요.</li>
+    <li>한도를 넘긴 풀이 여럿이면, 사이트에는 초과분의 합계만 나와서 풀마다 실제 결제액으로 어림해 나눠요.</li>
         <li>한도 차기 전 사용액으로 한도가 차는 때를 정하고, 그때부터 마감까지는 찬 뒤 사용액을 써요. GesundAI 비중은 앞뒤가 같다고 봐요.</li>
         <li>한 계정은 구매자 몫의 5%까지만 받아요.</li>
         <li>풀마다 받는 ANTS가 다른 건 풀 파워 때문이에요. 파워는 스테이킹 수에 남은 잠금 기간을 곱한 값이고, 파워가 두 배면 $1에 받는 ANTS도 두 배예요.</li>
@@ -1209,10 +1210,10 @@ section a { color: var(--accent); text-underline-offset: 2px; }
 
 <script>
 {
-const G='0x983e9de990b9ac8d36d373db5d0b49a4d7f7d826',API='https://antseedstats.com/api/v1/',TOP='sellers?sort=revenue_6h&limit=5',DAY=86400,$=i=>document.getElementById(i);
+const G='0x983e9de990b9ac8d36d373db5d0b49a4d7f7d826',API='https://antseedstats.com/api/v1/',TOP='sellers?sort=revenue_7d&limit=25',RW='rewards/current?role=seller&limit=50',DAY=86400,$=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const nf=(n,d=0)=>Number(n).toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});
-const usd=(n,d=0)=>(n<0?'-$':'$')+nf(Math.abs(n),d);
+const nf=(n,d=0)=>!Number.isFinite(+n)?'–':Number(n).toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const usd=(n,d=0)=>!Number.isFinite(+n)?'–':(n<0?'-$':'$')+nf(Math.abs(n),d);
 const when=(ts,s)=>new Date(ts*1000).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23',...(s?{second:'2-digit'}:{})});
 const clock=(ts,s)=>new Date(ts*1000).toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hourCycle:'h23',...(s?{second:'2-digit'}:{})});
 const now=()=>Date.now()/1000;
@@ -1241,16 +1242,21 @@ $('themeBtn').onclick=()=>{
 /* ---------- 데이터 ---------- */
 function shape(rw,se,an,last){
   const r=rw.data,b=r.budgets,s=se.data,p=s.pool,c=p.usage_cap,g=r.sellers.find(x=>x.account.toLowerCase()===G);
-  if(!g||r.degraded)throw new Error('집계 준비 중');
+  if(r.degraded)throw new Error('집계 준비 중');
   if(p.epoch!==r.epoch.number)throw new Error('주차가 서로 달라요');
+  // 새 주 초반에는 GesundAI가 목록에 없거나 0포인트일 수 있음. 그때는 풀 정보의 사용액과 인정 파워로 채움
+  const gp=+g?.points_micro/1e6||0,wG=gp>0&&+g.weighted_points>0?+g.weighted_points/gp:poolW(r.epoch.number),Gp=gp||num(c.used_usdc);
+  if(!(wG>0))throw new Error('집계 준비 중');
   const pts=(an.data.price_series?.points||[]),hiI=pts.reduce((a,q,i)=>q.usd>pts[a].usd?i:a,0),loI=pts.reduce((a,q,i)=>q.usd<pts[a].usd?i:a,0);
-  return{ep:num(r.epoch.number),start:num(r.epoch.starts_ts),end:num(r.epoch.ends_ts),E:num(r.epoch.emission_ants),ts:num(rw.meta.as_of_ts),V:num(b.usage_input_micro)/1e6,B:num(b.buyer_usage_ants),T:num(b.usage_target_micro)/1e6,acct:num(b.cap_bps)/1e4,Wb:num(r.buyer_weighted_points),Ws:num(r.seller_weighted_points),Gp:num(g.points_micro)/1e6,Gw:num(g.weighted_points),cap:num(c.cap_usdc),used:num(c.used_usdc),capped:!!c.capped,m:num(s.model_checks?.points_multiplier??1),px:num(an.data.price.usd),pxTs:num(an.data.price.as_of_ts),chg:an.data.price.change_24h_pct,series:pts.filter((_,i)=>i%6===0||i===pts.length-1||i===hiI||i===loI).map(q=>[q.ts,+(+q.usd).toFixed(4)]),lastV:last,ws:Object.fromEntries(r.sellers.filter(q=>+q.points_micro>1e6).map(q=>[q.account.toLowerCase(),+q.weighted_points/(+q.points_micro/1e6)])),vol:+an.data.market?.volume_24h_usd||null,tvl:+an.data.market?.pool_tvl_usd||null,gd:s.revenue_micro==null?null:num(s.revenue_micro)/1e6,gts:Math.max(num(rw.meta.as_of_ts),+s.last_settle_ts||0),at:now()};
+  return{ep:num(r.epoch.number),start:num(r.epoch.starts_ts),end:num(r.epoch.ends_ts),E:num(r.epoch.emission_ants),ts:num(rw.meta.as_of_ts),V:num(b.usage_input_micro)/1e6,B:num(b.buyer_usage_ants),T:num(b.usage_target_micro)/1e6,acct:num(b.cap_bps)/1e4,Wb:num(r.buyer_weighted_points),Ws:num(r.seller_weighted_points),Gp,Gw:Gp*wG,wG,we:gp>0?0:1,cap:num(c.cap_usdc),used:num(c.used_usdc),capped:!!c.capped,m:num(s.model_checks?.points_multiplier??1),px:num(an.data.price.usd),pxTs:num(an.data.price.as_of_ts),chg:an.data.price.change_24h_pct,series:pts.filter((_,i)=>i%6===0||i===pts.length-1||i===hiI||i===loI).map(q=>[q.ts,+(+q.usd).toFixed(4)]),lastV:last,ws:Object.fromEntries(r.sellers.filter(q=>+q.points_micro>1e6).map(q=>[q.account.toLowerCase(),+q.weighted_points/(+q.points_micro/1e6)])),vol:+an.data.market?.volume_24h_usd||null,tvl:+an.data.market?.pool_tvl_usd||null,gd:s.revenue_micro==null?null:num(s.revenue_micro)/1e6,gts:Math.max(num(rw.meta.as_of_ts),+s.last_settle_ts||0),at:now()};
 }
+// 이번 주 GesundAI 1포인트의 가중치. 목록에 없을 때 풀 목록의 파워로 구함 (AIP-8 상한 반영)
+const poolW=ep=>{const T=PL?.ep===ep?PL.T:PL?.ep===ep-1?PL.Q:0,g=T&&PL.rows.find(r=>r.a===G),p=g&&(PL.ep===ep?g.p:g.q);return p>0?(ep>=CAP8?Math.min(p,ceil8(T,p)):p)*W1:D?.ep===ep?D.wG:0};
 let lastEp=null,lastV=null,keep=.1;
 async function rest(path){const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);try{const r=await fetch(API+path,{signal:c.signal,cache:'no-store'});if(!r.ok)throw Object.assign(new Error('HTTP '+r.status),{http:r.status});return await r.json()}finally{clearTimeout(t)}}
 const get1=rest;
 async function readAll(){
-  const [rw,se,an]=await Promise.all([rest('rewards/current'),rest('sellers/'+G),rest('ants')]);
+  const [rw,se,an]=await Promise.all([rest(RW),rest('sellers/'+G),rest('ants')]);
   const n=rw.data.epoch.number-1;
   if(lastEp!==n){lastV=null;try{const e=await rest('epochs/'+n);lastV=num(e.data.buyer_points_micro)/1e6;lastEp=n}catch{}}
   return shape(rw,se,an,lastV)}
@@ -1260,7 +1266,7 @@ let X=null,xAt=0,xBad=false,recs=[];
 async function readX(){
   if(now()-xAt<290)return;xAt=now();
   try{const [n,t]=await Promise.all([rest('network/summary'),rest(TOP)]),g=t.data.sellers.find(x=>x.address.toLowerCase()===G),d=n.data,u=v=>num(v)/1e6;
-    X={at:now(),asof:num(n.meta.as_of_ts),ad:u(d.lifetime.settled_micro),a24:u(d.windows['24h'].settled_micro),t0:Math.max(num(t.meta.as_of_ts),+g?.last_settle_ts||0),...(g?{R:u(g.revenue_micro),r6:u(g.revenue_6h_micro),p6:u(g.revenue_prev_6h_micro),r24:u(g.revenue_24h_micro),p24:u(g.revenue_prev_24h_micro)}:{})};xBad=false}
+    X={at:now(),asof:num(n.meta.as_of_ts),ad:u(d.lifetime.settled_micro),a24:u(d.windows['24h'].settled_micro),t0:Math.max(num(t.meta.as_of_ts),+g?.last_settle_ts||0),...(g?{R:u(g.revenue_micro),r6:u(g.revenue_6h_micro),p6:u(g.revenue_prev_6h_micro),r24:u(g.revenue_24h_micro),p24:u(g.revenue_prev_24h_micro)}:{}),at7:num(t.meta.as_of_ts),L:Object.fromEntries(t.data.sellers.map(q=>[q.address.toLowerCase(),['6h','24h','7d'].map(k=>[(+q[`revenue_${k}_micro`]||0)/1e6,(+q[`points_${k}_micro`]||0)/1e6])]))};xBad=false}
   catch{xAt=now()-240;xBad=true}
   record();draw()}
 function record(){
@@ -1303,7 +1309,7 @@ async function allPools(){
   return{ep:num(d.epoch),ts:num(j.meta.as_of_ts),T:num(d.total_power_ants),Q:num(d.next_total_power_ants),r9:d.usage_cap_rules?.buyer_reference_power>0?1:0,tiny:d.rows.length-rows.length,rows}}
 async function readPools(){
   if(now()-pAt<(PL&&D&&PL.ep!==D.ep?55:290))return;pAt=now();
-  try{PL=await allPools();pLive=true;pBad=false;try{localStorage.setItem(PK,JSON.stringify(PL))}catch{}}
+  try{PL=await allPools();if(D?.we){const v=poolW(D.ep);if(v>0){D.wG=v;D.Gw=D.Gp*v}}pLive=true;pBad=false;try{localStorage.setItem(PK,JSON.stringify(PL))}catch{}}
   catch{pBad=true;pAt=now()-240}
   draw();readModels()}
 function pools(){
@@ -1323,29 +1329,46 @@ $('pMore').onclick=()=>{pAll=!pAll;pools()};
 // 새 주 첫 이틀(MIX)은 쌓인 기록이 적어서 지난주와 섞음. 시작 때는 지난주 값 그대로, 이틀이 지나면 이번 주 값만 씀
 const MIX=2,CAP8=38,ceil8=(T,p)=>(T-p)*.15/.85,W1=1e24;
 // AIP-8(38주차부터): 풀 파워를 나머지 풀 합계의 15/85까지만 침. 켜졌는지는 GesundAI에 실제로 매겨진 파워로 확인
-const on8=s=>{const g=PL?.ep===s.ep&&PL.T?PL.rows.find(r=>r.a===G):null;return s.ep>=CAP8&&(!g?.p||g.p<=ceil8(PL.T,g.p)*1.03||s.Gw/s.Gp/W1<g.p*.97)};
+const on8=s=>{const g=PL?.ep===s.ep&&PL.T?PL.rows.find(r=>r.a===G):null;return s.ep>=CAP8&&(!g?.p||g.p<=ceil8(PL.T,g.p)*1.03||s.wG/W1<g.p*.97)};
 // 지난주에 풀마다 쓰인 비중과, 거기에 이번 주 파워를 매긴 나머지 풀의 평균 가중치
 let PR=null;
 function prior(s){
   const same=PL?.ep===s.ep,T=same?PL.T:PL?.ep===s.ep-1?PL.Q:0;
   if(T&&!(PL.part&&PR?.ep===s.ep)){
     const on=on8(s),R=PL.rows.map(r=>({a:r.a,v:(same?r.v:r.u)||0,p:(same?r.p:r.q)||0})),V=R.reduce((t,r)=>t+r.v,0),g=R.find(r=>r.a===G)?.v||0;
-    if(g>0&&V>g&&R.some(r=>r.p))PR={ep:s.ep,share:g/V,wo:R.reduce((t,r)=>t+(r.a===G?0:r.v*(on?Math.min(r.p,ceil8(T,r.p)):r.p)),0)/(V-g)*W1}}
+    if(g>0&&V>g&&R.some(r=>r.p))PR={ep:s.ep,V,share:g/V,wo:R.reduce((t,r)=>t+(r.a===G?0:r.v*(on?Math.min(r.p,ceil8(T,r.p)):r.p)),0)/(V-g)*W1}}
   return PR?.ep===s.ep?PR:null}
+// 한도를 넘긴 풀마다 구매자에게 남은 포인트 {풀 주소: 포인트}. 사이트에는 모든 풀의 합계(Wb-Ws)만 있어서,
+// 풀마다 최근 6시간, 24시간, 7일의 (결제액 × 배수 - 인정 포인트)로 초과분을 어림하고 합계가 맞게 나눔
+// 풀 목록과 사용액이 같은 때의 값일 때만 풀별 한도 상태를 씀
+const plNow=s=>PL?.ep===s.ep&&PL.T>0&&Math.abs(PL.ts-s.ts)<DAY/4;
+function extras(s){
+  const tot=Math.max(0,s.Wb-s.Ws),ok=plNow(s),on=ok&&on8(s);if(!(tot>0))return{};
+  const C=ok?PL.rows.filter(r=>r.a!==G&&r.f&&r.p>0).map(r=>({a:r.a,c:r.c,m:r.m||1,w:s.ws?.[r.a]??(on?Math.min(r.p,ceil8(PL.T,r.p)):r.p)*W1})):[];
+  if(s.capped)C.push({a:G,c:s.cap,m:s.m,w:s.wG});if(!C.length)return{};
+  const L=X?.L&&Math.abs(s.ts-X.at7)<2*DAY?X.L:null,h=L?(X.at7-s.start)/3600:0,fr=(a,b)=>Math.min(1,Math.max(0,(h-a)/(b-a)));
+  const est=q=>{const v=L[q.a];if(!v)return 0;const [a,b,c]=v.map(([d,p])=>d*q.m-p);return Math.max(0,a)*fr(0,6)+Math.max(0,b-a)*fr(6,24)+Math.max(0,c-b)*fr(24,168)};
+  let e=C.map(q=>L?est(q):0),W=e.reduce((t,v,i)=>t+v*C[i].w,0);
+  // 풀 정보가 아직 없으면 다른 풀의 몫을 모르므로, GesundAI에는 직접 어림한 만큼만 줌
+  if(!ok)return{[G]:Math.min(tot/s.wG,L?e[0]*keep:0)};
+  if(!(W>0)){e=C.map(q=>q.c);W=e.reduce((t,v,i)=>t+v*C[i].w,0)} // 결제액을 못 읽으면 한도 크기 비율로 나눔
+  return W>0?Object.fromEntries(C.map((q,i)=>[q.a,e[i]*tot/W])):{}}
 function base(s){
-  const wG=s.Gw/s.Gp,extra=s.capped?Math.max(0,(s.Wb-s.Ws)/wG):0; // 한도 뒤 구매자에게만 남은 포인트
+  const wG=s.wG,ex=extras(s),extra=s.capped?ex[G]||0:0; // 한도 뒤 구매자에게만 남은 포인트
   const rec=s.Gp+extra,full=s.Gp+(keep>0?extra/keep:0),oth=Math.max(0,s.V-rec),Wo=Math.max(0,s.Wb-rec*wG);
-  const el=Math.max((s.ts-s.start)/DAY,.01),left=Math.max((s.end-s.ts)/DAY,0),w=s.lastV?Math.min(1,el/MIX):1,q=w<1?prior(s):null;
+  const el=Math.max((s.ts-s.start)/DAY,.01),left=Math.max((s.end-s.ts)/DAY,0),q=el<MIX?prior(s):null,L0=s.lastV||q?.V||0,w=L0?Math.min(1,el/MIX):1;
   let g=full/el,o=oth/el,wo=oth>0?Wo/oth:wG*.1;
-  if(w<1){const L=s.lastV/7,h=q?q.share:g+o>0?g/(g+o):.6,oP=(1-w)*L*(1-h),oA=w*o;g=w*g+(1-w)*L*h;o=oA+oP;if(q&&o>0)wo=(oA*wo+oP*q.wo)/o}
-  return{wG,rec,oth,Wo,wo,el,left,w,day:g+o,share:g+o>0?g/(g+o):.6,mix:w<1}}
+  if(w<1){const L=L0/7,h=q?q.share:g+o>0?g/(g+o):.6,oP=(1-w)*L*(1-h),oA=w*o;g=w*g+(1-w)*L*h;o=oA+oP;if(q&&o>0)wo=(oA*wo+oP*q.wo)/o}
+  // 이미 한도를 넘긴 다른 풀은 앞으로 keep만큼만 쌓이므로, 하루치에서 뺄 포인트(cP)와 가중치(cW)
+  let cP=0,cW=0;if(plNow(s)){const on=on8(s);for(const r of PL.rows)if(r.a!==G&&r.f&&r.p>0){const d=(1-keep)*(w*r.u/el+(1-w)*(r.v||0)/7);cP+=d;cW+=d*(s.ws?.[r.a]??(on?Math.min(r.p,ceil8(PL.T,r.p)):r.p)*W1)}}
+  return{wG,rec,ex,cP,cW,oth,Wo,wo,el,left,w,day:g+o,share:g+o>0?g/(g+o):.6,mix:w<1}}
 const buyers=(s,V)=>s.E*.05+s.E*.05*V/(V+s.T);
 function run(s,b,day,share,day2=day){
   const g=day*share,room=s.capped?0:Math.max(0,s.cap-s.used),tf=room<=0?0:g>0?room/g:Infinity,t1=Math.min(tf,b.left),t2=b.left-t1;
-  const under=g*t1,over=day2*share*t2,othAdd=(day*t1+day2*t2)*(1-share);
-  const rec=b.rec+under+over*keep,V=rec+b.oth+othAdd,W=rec*b.wG+b.Wo+othAdd*b.wo,B=buyers(s,V),pre=s.m*b.wG*B/W;
+  const under=g*t1,over=day2*share*t2,o0=(day*t1+day2*t2)*(1-share),z=b.cP>0?o0/(b.day*(1-b.share)):0,othAdd=Math.max(0,o0-b.cP*z);
+  const rec=b.rec+under+over*keep,V=rec+b.oth+othAdd,W=rec*b.wG+b.Wo+Math.max(0,o0*b.wo-b.cW*z),B=buyers(s,V),pre=W>0?s.m*b.wG*B/W:NaN;
   return{pre,post:pre*keep,rec,B,W,cap:B*s.acct,fill:room<=0?0:s.ts+tf*DAY,V}}
-function site(s,b){const pace=Math.max(s.V/b.el,(s.lastV||0)/7),Vp=s.V+pace*b.left;return s.m*b.wG*s.B/(s.Wb*Vp/s.V)}
+function site(s,b){if(!(s.V>0&&s.Wb>0))return NaN;const pace=Math.max(s.V/b.el,(s.lastV||0)/7),Vp=s.V+pace*b.left;return s.m*b.wG*s.B/(s.Wb*Vp/s.V)}
 const fillT=(s,f)=>f===0?'이미 찼어요':f>=s.end?'이번 주엔 안 차요':f<now()?`${when(f)} (지남)`:when(f);
 
 /* ---------- 어디서 쓰면 ANTS를 많이 받나 ---------- */
@@ -1356,7 +1379,7 @@ function rates(){
   const on=on8(s),nx=s.ep+1>=CAP8&&(s.ep<CAP8||on);
   const wn=r=>s.ws?.[r.a]??(on?Math.min(r.p,ceil8(PL.T,r.p)):r.p)*W1,wq=r=>(nx?Math.min(r.q,ceil8(PL.Q,r.q)):r.q)*W1;
   // 다음 주: 이번 주 마감 때까지 풀마다 쌓일 것으로 보이는 사용액이 그대로 되풀이된다고 봄. 첫 이틀은 지난주와 섞음
-  const mx=b.mix&&PL.rows.some(r=>r.v>0),pts=r=>{if(r.a===G)return x.rec;const f=mx?b.w*r.u/b.el+(1-b.w)*(r.v||0)/7:r.u/b.el,t=r.u+f*b.left;return t>r.c?r.c+keep*(t-r.c):t};
+  const mx=b.mix&&PL.rows.some(r=>r.v>0),pts=r=>{if(r.a===G)return x.rec;const f=mx?b.w*r.u/b.el+(1-b.w)*(r.v||0)/7:r.u/b.el,x0=b.ex[r.a]||0;if(r.f)return r.u+x0+keep*(f+(keep>0?b.w*x0/keep/b.el:0))*b.left;const t=r.u+f*b.left;return t>r.c?r.c+keep*(t-r.c):t};
   const Z=PL.rows.map(r=>[pts(r),wq(r)]),W=Z.reduce((t,q)=>t+q[0]*q[1],0),Bn=buyers(s,Z.reduce((t,q)=>t+q[0],0));
   const R=PL.rows.filter(r=>r.p).map(r=>{const live=r.a===G&&fresh,c=live?s.cap:r.c,u=live?s.used:r.u,full=live?s.capped:r.f||u>=c;return{...r,full:!!full,now:r.m*wn(r)*k*(full?keep:1),nxt:W>0?r.m*wq(r)*Bn/W:0}});
   return{R:R.sort((a,b)=>{const t=r=>Math.round(Math.max(r.now,r.nxt)*20);return t(b)-t(a)||(a.x||0)-(b.x||0)||b.c-a.c}),nx,mix:b.mix,px:s.px}}
@@ -1425,7 +1448,7 @@ for(const [id,h] of [['hPre','pre'],['hPost','post']])$(id).onclick=()=>{heat=h;
 /* ---------- 그리기 ---------- */
 function draw(from){
   const s=D;if(!s)return;const b=base(s),over=s.end<=now();
-  const cur=run(s,b,b.day,b.share),st=site(s,b),leftPct=Math.max(0,100-s.used/s.cap*100);
+  const cur=run(s,b,b.day,b.share),st=site(s,b),leftPct=Math.max(0,100-(s.cap>0?s.used/s.cap:0)*100);
   $('ep').textContent=`${s.ep}주차`;$('left').textContent=nf(leftPct,1)+'%';
   $('bar').style.width=Math.min(100,100-leftPct)+'%';$('usedT').textContent=nf(100-leftPct,1)+'% 사용';
   const wp=Math.min(100,(s.ts-s.start)/(s.end-s.start)*100);$('wk').hidden=false;$('wk').style.left=wp+'%';$('wkT').textContent=`노란 선: 한 주의 ${nf(wp)}% 지남`;
@@ -1519,7 +1542,7 @@ async function tick(){
 }
 const LK='ants-last-v1',keepLast=d=>{try{localStorage.setItem(LK,JSON.stringify(d))}catch{}};
 {let a=null,b=null;try{a=JSON.parse($('snap').textContent)}catch{}try{b=JSON.parse(localStorage.getItem(LK))}catch{}
- D=[a,b].filter(x=>x&&x.at&&x.series&&x.Gp).sort((x,y)=>y.at-x.at)[0]||null;if(D)try{draw()}catch{D=null}}
+ D=[a,b].filter(x=>x&&x.at&&x.series&&Number.isFinite(x.Gp)&&(x.wG??=x.Gw/x.Gp)>0).sort((x,y)=>y.at-x.at)[0]||null;if(D)try{draw()}catch{D=null}}
 $('refresh').onclick=()=>{if(xBad)xAt=0;if(pBad)pAt=0;tick()};
 setInterval(()=>{if(!document.hidden)tick()},60000);setInterval(()=>{if(D)status()},5000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!D||now()-D.at>45))tick()});
